@@ -1,0 +1,102 @@
+[
+  {
+    "label": "Original (G4)",
+    "grade": 4,
+    "confidence": 0.355,
+    "words": 137,
+    "fkgl": 4.91,
+    "axes": {
+      "a_syll_pw": 1.2603,
+      "perc_more_freq_words_morpho_family_affix_per_cw": 0.0792,
+      "dale_chall_3000_coverage": 0.8102,
+      "word_difficulty": 1.6299,
+      "simp_ttr": 0.7107,
+      "as_TreeH_C": 9.5455,
+      "a_word_ps": 13.8,
+      "a_adp_ps": 1.6,
+      "as_UEnti_C": 0.1818,
+      "ra_NNTo_C": 0.9838,
+      "BTopc10_S": 18.0
+    }
+  },
+  {
+    "label": "Expert (G2 target)",
+    "grade": 2,
+    "confidence": 0.513,
+    "words": 154,
+    "fkgl": 2.85,
+    "axes": {
+      "a_syll_pw": 1.2716,
+      "perc_more_freq_words_morpho_family_affix_per_cw": 0.0494,
+      "dale_chall_3000_coverage": 0.7922,
+      "word_difficulty": 1.3983,
+      "simp_ttr": 0.5819,
+      "as_TreeH_C": 7.1739,
+      "a_word_ps": 7.1816,
+      "a_adp_ps": 0.727,
+      "as_UEnti_C": 0.1304,
+      "ra_NNTo_C": 0.9792,
+      "BTopc10_S": 16.0
+    }
+  },
+  {
+    "label": "Interface-assisted",
+    "grade": 2,
+    "confidence": 0.396,
+    "words": 147,
+    "fkgl": 1.63,
+    "axes": {
+      "a_syll_pw": 1.1405,
+      "perc_more_freq_words_morpho_family_affix_per_cw": 0.0308,
+      "dale_chall_3000_coverage": 0.8231,
+      "word_difficulty": 1.6442,
+      "simp_ttr": 0.6277,
+      "as_TreeH_C": 6.7391,
+      "a_word_ps": 7.0907,
+      "a_adp_ps": 0.591,
+      "as_UEnti_C": 0.087,
+      "ra_NNTo_C": 0.9759,
+      "BTopc10_S": 17.0
+    }
+  },
+  {
+    "label": "Gemma-3-4B-it (prompt only)",
+    "grade": 2,
+    "confidence": 0.381,
+    "words": 138,
+    "fkgl": 2.71,
+    "axes": {
+      "a_syll_pw": 1.1759,
+      "perc_more_freq_words_morpho_family_affix_per_cw": 0.1533,
+      "dale_chall_3000_coverage": 0.7714,
+      "word_difficulty": 1.3591,
+      "simp_ttr": 0.6124,
+      "as_TreeH_C": 8.7333,
+      "a_word_ps": 10.1431,
+      "a_adp_ps": 1.357,
+      "as_UEnti_C": 0.1333,
+      "ra_NNTo_C": 0.9754,
+      "BTopc10_S": 17.0
+    }
+  },
+  {
+    "label": "ChatGPT (prompt only)",
+    "grade": 2,
+    "confidence": 0.412,
+    "words": 151,
+    "fkgl": 2.83,
+    "axes": {
+      "a_syll_pw": 1.2645,
+      "perc_more_freq_words_morpho_family_affix_per_cw": 0.0752,
+      "dale_chall_3000_coverage": 0.8146,
+      "word_difficulty": 1.4007,
+      "simp_ttr": 0.6063,
+      "as_TreeH_C": 7.0476,
+      "a_word_ps": 7.75,
+      "a_adp_ps": 0.9,
+      "as_UEnti_C": 0.0952,
+      "ra_NNTo_C": 0.9784,
+      "BTopc10_S": 17.0
+    }
+  }
+]

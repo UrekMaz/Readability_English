@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NCERT Readability Levelling Interface</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <script src="{{ url_for('static', filename='plotly.min.js') }}"></script>
+</head>
+<body class="light-mode">
+
+<!-- ─── Top bar ─── -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div>
+      <h1>NCERT Readability Levelling Interface</h1>
+      <div class="topbar-sub">Analyse and level English reading passages · Grades 2–8</div>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <button id="editor-open-btn" class="btn-ghost topbar-editor-btn" title="Open story editor" hidden>✎ Edit story</button>
+    <button id="help-toggle" class="btn-ghost" title="How to use">? Help</button>
+    <button id="theme-toggle" class="btn-ghost" title="Switch light / dark mode">🌙 Dark</button>
+  </div>
+</header>
+
+<!-- ─── Help panel ─── -->
+<div class="help-panel" id="help-panel" hidden>
+  <div class="help-body">
+    <button class="help-close" id="help-close">✕</button>
+    <h3>How to use this dashboard</h3>
+    <ol>
+      <li>Paste your story in the <b>Story Editor</b>, set the <b>Target Grade</b>, and click <b>Analyse</b>.</li>
+      <li>The <b>Predicted Grade</b> and feature radar appear on the left.</li>
+      <li>Edit your story and click <b>Analyse</b> again to see what changed.</li>
+      <li>Edit the story and click <b>Analyse</b> again — use <b>Show changes</b> to see what you modified.</li>
+      <li>Close the editor with <b>✕</b> to get more space; reopen it with the <b>✎ Edit story</b> button.</li>
+      <li><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>↵</kbd> runs analysis from anywhere.</li>
+    </ol>
+    <p class="help-note">Dimensions shown: Surface · Morphology · Lexical · Syntactic · Coherence · Standard formulae</p>
+  </div>
+</div>
+
+<!-- ─── Loading progress bar (top of page) ─── -->
+<div id="ncert-progress" class="ncert-progress" hidden>
+  <div id="ncert-progress-fill" class="ncert-progress-fill"></div>
+</div>
+
+<!-- ─── Loading overlay (over the panels) ─── -->
+<div id="loading-overlay" class="loading-overlay" hidden>
+  <div class="loading-card">
+    <div class="loading-spinner-large"></div>
+    <div class="loading-label">Analysing your story…</div>
+    <div class="loading-sub" id="loading-sub">Running NLP pipeline</div>
+  </div>
+</div>
+
+<!-- ─── Story top bar ─── -->
+<div id="story-top-bar" class="story-top-bar">
+
+  <!-- INPUT ZONE: visible before first analysis -->
+  <div id="story-input-zone" class="story-input-zone">
+    <textarea id="story-top-textarea"
+      placeholder="Paste or type your story here, then click Analyse…"></textarea>
+    <div class="story-input-controls">
+      <label class="grade-label">
+        Target grade
+        <select id="top-target-grade">
+          <option value="2">2</option><option value="3">3</option>
+          <option value="4">4</option><option value="5" selected>5</option>
+          <option value="6">6</option><option value="7">7</option>
+          <option value="8">8</option>
+        </select>
+      </label>
+      <button id="top-analyze-btn" class="btn-primary">Analyse</button>
+    </div>
+  </div>
+
+  <!-- READER BAR: compact strip shown after analysis -->
+  <div id="story-reader-bar" class="story-reader-bar" hidden>
+    <span id="story-reader-meta" class="story-reader-meta muted small"></span>
+    <button id="story-reader-toggle" class="story-reader-toggle-btn">▼ Read story</button>
+  </div>
+  <div id="story-reader-panel" class="story-reader-panel" hidden>
+    <div id="story-reader-text" class="story-reader-text"></div>
+  </div>
+
+</div>
+
+<!-- ─── Main 3-column layout ─── -->
+<main class="three-pane" id="three-pane">
+
+  <!-- ── Column 1: Scorecard ── -->
+  <section class="pane pane-scorecard" id="col-scorecard">
+
+    <!-- Predicted grade -->
+    <div class="card">
+      <div class="card-header">PREDICTED GRADE</div>
+      <div id="predicted-block" class="predicted-block">
+        <div class="predicted-circle" id="predicted-circle">—</div>
+        <div class="predicted-text">
+          <div class="predicted-headline" id="predicted-headline">Awaiting analysis</div>
+          <div class="predicted-sub" id="predicted-sub">
+            Target: <span id="predicted-target">Grade 5</span>
+          </div>
+          <div class="grade-strip">
+            <span data-g="2">2</span><span data-g="3">3</span><span data-g="4">4</span>
+            <span data-g="5">5</span><span data-g="6">6</span><span data-g="7">7</span>
+            <span data-g="8">8</span>
+          </div>
+          <div class="legend small" style="margin-top:6px;">
+            <span class="dot dot-predicted"></span> Predicted &nbsp;
+            <span class="dot dot-target"></span> Target
+          </div>
+        </div>
+      </div>
+      <div class="what-changed" id="what-changed"></div>
+    </div>
+
+    {% if ui_config.show_top_issues %}
+    <!-- Top issues -->
+    <div class="card top-issues-card" id="top-issues-card" style="display:none;">
+      <div class="card-header">TOP ISSUES</div>
+      <div id="top-issues-body" class="top-issues-body"></div>
+    </div>
+    {% endif %}
+
+    <!-- Feature radar -->
+    <div class="card radar-card">
+      <div class="card-header">
+        FEATURE RADAR
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn-ghost radar-filter-btn" id="feature-filter-btn" title="Show / hide features">⊞ Features</button>
+          <button class="radar-expand-btn" id="radar-expand-btn" title="Open in full view">⤢ Expand</button>
+        </div>
+      </div>
+
+      <!-- Feature filter dropdown -->
+      <div id="feature-filter-panel" class="feature-filter-panel" hidden>
+        <div class="feature-filter-grid">
+          {% set ns = namespace(heading='') %}
+          {% for f in radar_features %}
+            {% if f.heading != ns.heading %}
+              {% set ns.heading = f.heading %}
+              <div class="feature-filter-group-label">{{ f.heading }}</div>
+            {% endif %}
+            <label class="feature-chip">
+              <input type="checkbox" class="feature-checkbox" data-code="{{ f.code }}" data-heading="{{ f.heading }}" checked>
+              {{ f.label }}
+            </label>
+          {% endfor %}
+        </div>
+        <div class="feature-filter-actions">
+          <button class="btn-ghost feature-filter-all" id="feature-filter-select-all">All</button>
+          <button class="btn-ghost feature-filter-all" id="feature-filter-clear-all">None</button>
+        </div>
+      </div>
+
+      <div id="radar-plot" class="radar-plot"></div>
+      <div class="radar-controls">
+        <span class="radar-toggle is-always-on">
+          <span class="legend-swatch swatch-given"></span> Current
+        </span>
+        <label class="radar-toggle">
+          <input type="checkbox" id="radar-toggle-ncert" checked>
+          <span class="legend-swatch swatch-ncert"></span> NCERT band
+        </label>
+        <label class="radar-toggle">
+          <input type="checkbox" id="radar-toggle-prev" checked>
+          <span class="legend-swatch swatch-prev"></span> Previous run
+        </label>
+      </div>
+    </div>
+
+    <!-- How to use — inline card below radar, fills the space -->
+    <div class="card help-inline-card">
+      <div class="card-header">HOW TO USE</div>
+      <div class="help-inline-body">
+        <ol>
+          <li>Paste your story in the <b>Story Editor</b>, set the <b>Target Grade</b>, and click <b>Analyse</b>.</li>
+          <li>The <b>Predicted Grade</b> and <b>Feature Radar</b> show overall complexity.</li>
+          <li>Pick a <b>dimension tab</b> on the right panel to see word-level highlights.</li>
+          <li>Edit your story and click <b>Analyse</b> again — use <b>Show changes</b> to track what you modified.</li>
+          <li>Close the editor with <b>✕</b> to get more space; reopen it with the <b>✎ Edit story</b> button.</li>
+          <li><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>↵</kbd> runs analysis from anywhere.</li>
+        </ol>
+        <p class="help-note" style="margin-top:10px;">Dimensions: Surface · Morphology · Lexical · Syntactic · Coherence · Standard formulae</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── Drag divider 1 ── -->
+  <div class="col-divider" id="divider-1" title="Drag to resize"></div>
+
+  <!-- ── Column 2: Story Editor ── -->
+  <section class="pane pane-editor" id="col-editor">
+    <div class="editor-header">
+      <div class="editor-header-left">
+        <span class="editor-title">STORY EDITOR</span>
+        <span id="word-count" class="word-count muted small">0 words</span>
+      </div>
+      <div class="editor-controls">
+        <label class="grade-label">
+          Target grade
+          <select id="target-grade">
+
+            <option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5" selected>5</option>
+            <option value="6">6</option><option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <button id="analyze-btn" class="btn-primary">Analyse</button>
+        <button id="editor-close-btn" class="btn-ghost editor-close-btn" title="Hide editor">✕</button>
+      </div>
+    </div>
+
+    <textarea id="given-text"
+      placeholder="Paste or type your story here…&#10;&#10;Click Analyse to check readability, then edit and re-analyse as many times as you like."
+    ></textarea>
+
+    <!-- Diff controls — shown after first analysis when text has changed -->
+    <div class="diff-controls" id="diff-controls">
+      <button class="diff-btn" id="btn-view-original" disabled title="No changes yet">View original</button>
+      <button class="diff-btn" id="btn-show-diff" disabled title="No changes yet">Show changes</button>
+    </div>
+
+    <!-- Diff panel — toggles open below the textarea -->
+    <div class="diff-panel" id="diff-panel" hidden>
+      <div class="diff-panel-header">
+        <span>Changes this session</span>
+        <span class="diff-legend">
+          <span class="diff-add-sample">new sentence</span>
+          <span class="diff-del-sample">old sentence</span>
+        </span>
+        <button class="diff-close-btn" id="btn-close-diff">✕ Close</button>
+      </div>
+      <div class="diff-content" id="diff-content"></div>
+    </div>
+  </section>
+
+  <!-- ── Drag divider 2 ── -->
+  <div class="col-divider" id="divider-2" title="Drag to resize"></div>
+
+  <!-- ── Column 3: Annotated Analysis ── -->
+  <section class="pane pane-detail" id="col-detail">
+    <div class="pane-header detail-header">
+      <strong id="detail-title">ANNOTATED VIEW</strong>
+      <span id="text-meta" class="muted small"></span>
+    </div>
+    <div class="dim-tabs" id="dim-tabs">
+      <button class="dim-tab is-active" data-dim="plain">Plain text</button>
+      {% for dim_id, spec in dimensions.items() %}
+      <button class="dim-tab" data-dim="{{ dim_id }}">{{ spec.label }}</button>
+      {% endfor %}
+    </div>
+    <div class="detail-scroll">
+      <div class="detail-column detail-column-curated">
+        <div id="detail-body-curated" class="detail-body">
+          <p class="muted" style="padding:18px;">
+            Paste your story in the editor and click <b>Analyse</b>, then pick a dimension tab above to see word-level highlights.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+{% if ui_config.enable_llm_suggestions %}
+<!-- ── LLM Suggestion dialog (non-modal; llm_suggest.js opens/closes it) ── -->
+<dialog id="sdlg" class="sdlg">
+  <div class="sdlg-hd">
+    <span id="sdlg-title" class="sdlg-title">✨ Suggestions</span>
+    <button id="sdlg-close" class="sdlg-close" type="button">✕</button>
+  </div>
+  <div class="sdlg-ctrl">
+    <select id="sdlg-sel" class="sdlg-sel"></select>
+    <button id="sdlg-gen" class="btn-primary sdlg-gen" type="button">Generate</button>
+  </div>
+  <div id="sdlg-free" hidden class="sdlg-free">
+    <textarea id="sdlg-free-ta" class="sdlg-free-ta"
+      placeholder="e.g. 'Introduce a relative clause in 1–2 sentences.'"></textarea>
+  </div>
+  <div class="sdlg-status-row">
+    <span id="sdlg-status" class="sdlg-status"></span>
+  </div>
+  <div id="sdlg-cards" class="sdlg-cards"></div>
+</dialog>
+{% endif %}
+
+<script>
+  window.DIMENSIONS = {{ dimensions | tojson }};
+  window.UI_CONFIG  = {{ ui_config | tojson }};
+  window.RADAR_FEATURE_LABELS = {{ radar_feature_labels | tojson }};
+  window.RADAR_FEATURES = {{ radar_features | tojson }};
+  window.GRADE_DEFAULT_FEATURES = {{ grade_default_features | tojson }};
+  window.DIM_TOOLTIPS = {
+    "D1":  "Reading Aloud Difficulty — how hard words are to decode and sound out",
+    "D2":  "Word Structure — prefixes, roots, and suffixes",
+    "D3":  "Vocabulary Level — how rare, late-learned, or off-list the words are",
+    "D4":  "Sentence Complexity — length and clause nesting",
+    "D7":  "Idea Flow — how smoothly meaning flows between sentences",
+    "D10": "Standard Readability Formulae — classical metrics (reference only)",
+  };
+</script>
+<!-- ─── Radar Modal ─── -->
+<div class="radar-modal-backdrop" id="radar-modal" hidden>
+  <div class="radar-modal-box">
+    <div class="radar-modal-header">
+      <span class="radar-modal-title">Feature Radar — Full View</span>
+      <div class="radar-modal-controls">
+        <label class="radar-toggle">
+          <input type="checkbox" id="modal-toggle-ncert" checked>
+          <span class="legend-swatch swatch-ncert"></span> NCERT band
+        </label>
+        <label class="radar-toggle">
+          <input type="checkbox" id="modal-toggle-prev" checked>
+          <span class="legend-swatch swatch-prev"></span> Previous run
+        </label>
+      </div>
+      <button class="radar-modal-close" id="radar-modal-close">✕ Close</button>
+    </div>
+    <div id="radar-modal-plot" class="radar-modal-plot"></div>
+    <div class="radar-modal-footer muted small">
+      Each axis shows predicted grade level for that feature (2 = simplest, 8 = most complex).
+      Grey band = NCERT range for the selected target grade.
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='synonyms.js') }}"></script>
+<script src="{{ url_for('static', filename='dashboard_condensed.js') }}"></script>
+{% if ui_config.enable_llm_suggestions %}
+<script src="{{ url_for('static', filename='llm_suggest.js') }}"></script>
+{% endif %}
+<script>
+/* ── Drag-to-resize column dividers ── */
+(function () {
+  function makeDividerResizable(dividerId, leftColId, isLeft) {
+    const divider = document.getElementById(dividerId);
+    const leftCol = document.getElementById(leftColId);
+    if (!divider || !leftCol) return;
+
+    divider.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      const startX   = e.clientX;
+      const startW   = leftCol.getBoundingClientRect().width;
+      divider.classList.add('is-dragging');
+      document.body.style.cursor     = 'col-resize';
+      document.body.style.userSelect = 'none';
+
+      function onMove(e) {
+        const dx   = e.clientX - startX;
+        const newW = Math.max(200, Math.min(700, startW + dx));
+        leftCol.style.flex = '0 0 ' + newW + 'px';
+      }
+      function onUp() {
+        divider.classList.remove('is-dragging');
+        document.body.style.cursor     = '';
+        document.body.style.userSelect = '';
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup',   onUp);
+      }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup',   onUp);
+    });
+  }
+
+  makeDividerResizable('divider-1', 'col-scorecard');
+  makeDividerResizable('divider-2', 'col-editor');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+code,dim,transition,d,ci_lo_95,ci_hi_95,ci_width,crosses_small
+D1,Surface Word,G3→4,1.1469,0.5557,1.9711,1.4154,False
+D3,Lexical Sophistication,G4→5,0.8410,0.2854,1.5277,1.2423,False
+D4,Syntactic Complexity,G2→3,1.0519,0.3989,2.0235,1.6246,False
+D5,Grammatical Density,G2→3,1.0063,0.3662,1.9756,1.6094,False
+D10,Readability Surface,G3→4,0.9050,0.2995,1.8585,1.5590,False

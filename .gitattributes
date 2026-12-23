@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.xlsx binary
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpeg binary
+*.npy binary
+*.npz binary
+*.pkl binary
+*.joblib binary
+*.gz binary
+*.parquet binary
+dashboard/vendor/lingfeat/lingfeat/_AdvancedSemantic/model/* binary
+dashboard/vendor/lingfeat/lingfeat/_AdvancedSemantic/model/__init__.py text
+*.ipynb linguist-documentation
+dashboard/vendor/** linguist-vendored

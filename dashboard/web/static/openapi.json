@@ -1,0 +1,555 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NCERT Readability Dashboard API",
+    "version": "1.0.0",
+    "description": "Public API for analysing English reading texts against the NCERT corpus (Grades 2–8).\n\nAll three endpoints are CORS-enabled (`Access-Control-Allow-Origin: *`).\n\n**Typical flow for a dev client:**\n1. `POST /api/v1/features` — get the radar scores + predicted grade quickly (~1 s).\n2. `POST /api/v1/panels` — get rendered HTML panels for any subset of dimensions.\n3. `POST /api/v1/analyze` — get the full nested JSON (story → sentence → word) including the self-describing `schema` block.\n\nThe `schema` key in the `/api/v1/analyze` response documents every field, scale, and constant — read it instead of source code."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5050",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "v1",
+      "description": "Stable public endpoints (versioned, CORS-enabled)"
+    },
+    {
+      "name": "internal",
+      "description": "Dashboard UI endpoints (may change without notice)"
+    }
+  ],
+  "paths": {
+    "/api/v1/features": {
+      "post": {
+        "tags": ["v1"],
+        "summary": "Radar features + grade prediction",
+        "description": "Returns all 11 radar feature scores (z-scored against NCERT, mapped to a continuous grade-equivalent scale), the predicted grade from the RF classifier, and standard readability formula scores.\n\nUse this endpoint to replicate the **left-hand panel** of the dashboard (radar chart, predicted grade badge, feature gauges) without the HTML layer.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AnalyzeRequest" },
+              "example": {
+                "text": "Once there was a clever king named Birbal. He solved every puzzle with ease. The farmers loved him dearly.",
+                "target_grade": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful analysis",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FeaturesResponse" }
+              }
+            }
+          },
+          "400": { "description": "Missing or empty text field" },
+          "500": { "description": "Internal pipeline error — check the traceback field" }
+        }
+      }
+    },
+    "/api/v1/panels": {
+      "post": {
+        "tags": ["v1"],
+        "summary": "Rendered HTML panels for each dimension",
+        "description": "Returns self-contained HTML fragments for each requested dimension panel (D1 Surface, D2 Morphology, D3 Lexical, D4 Syntactic, D7 Coherence, D10 Readability). The HTML includes all required inline styles and can be inserted directly into a `<div>`.\n\nUse this endpoint to replicate the **right-hand panels** without running NLP yourself.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PanelsRequest" },
+              "example": {
+                "text": "Once there was a clever king named Birbal. He solved every puzzle with ease.",
+                "target_grade": 5,
+                "dimensions": ["D1", "D3", "D4"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful rendering",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PanelsResponse" }
+              }
+            }
+          },
+          "400": { "description": "Missing or empty text field" },
+          "500": { "description": "Internal pipeline error" }
+        }
+      }
+    },
+    "/api/v1/analyze": {
+      "post": {
+        "tags": ["v1"],
+        "summary": "Full nested JSON: story → sentence → word",
+        "description": "The most comprehensive endpoint. Returns the complete analysis in a single call:\n\n- **`meta`** — word count, sentence count, target grade, timestamp\n- **`schema`** — self-describing constants block: concreteness highlight config, NCERT corpus info, per-feature radar descriptions, NCERT bands for all 11 features × 7 grades, readability formula descriptions + NCERT bands, connectives taxonomy, feature normalization details, and key-by-key docs for every word/sentence/story field\n- **`story`** — predicted grade, 11-axis radar with NCERT bands, readability scores, all 64 raw features\n- **`sentences[]`** — per-sentence surface/syntactic summary + coherence (SBERT cosine sim, content-word Jaccard overlap, connectives list)\n  - **`words[]`** — per-word: surface (syllables, phonemes, orthographic depth), morphology (morphemes), lexical (CEFR, Oxford band, AoA norm, word_difficulty, concreteness, Warriner valence, Zipf frequency, Indic flag), syntactic (dep. relation, parse depth), NER, WordNet synonyms\n\n**Note:** Response is 50–300 kB for a typical story. The `schema` block adds ~15 kB but only needs to be read once.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AnalyzeRequest" },
+              "example": {
+                "text": "Once there was a clever king named Birbal. He solved every puzzle with ease. The farmers loved him dearly.",
+                "target_grade": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful full analysis",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AnalyzeResponse" }
+              }
+            }
+          },
+          "400": { "description": "Missing or empty text field" },
+          "500": { "description": "Internal pipeline error" }
+        }
+      }
+    },
+    "/api/analyze": {
+      "post": {
+        "tags": ["internal"],
+        "summary": "[UI] Radar scores for the dashboard frontend",
+        "description": "Internal endpoint used by the condensed dashboard frontend. Returns radar scores + NCERT bands for rendering the radar chart and grade badge. Prefer `/api/v1/features` for external clients.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text":         { "type": "string" },
+                  "target_grade": { "type": "integer", "minimum": 2, "maximum": 8 }
+                },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Radar payload for the dashboard UI" },
+          "400": { "description": "Missing text" }
+        }
+      }
+    },
+    "/api/dimension/{dim_id}": {
+      "post": {
+        "tags": ["internal"],
+        "summary": "[UI] Rendered HTML for one dimension panel",
+        "description": "Internal endpoint. Used by the dashboard frontend to load a single dimension panel on demand. Prefer `/api/v1/panels` for external clients.",
+        "parameters": [
+          {
+            "name": "dim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["D1", "D2", "D3", "D4", "D7", "D10"]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text":         { "type": "string" },
+                  "target_grade": { "type": "integer" }
+                },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "HTML + metrics for the dimension" },
+          "404": { "description": "Unknown dimension ID" }
+        }
+      }
+    },
+    "/api/synonyms": {
+      "post": {
+        "tags": ["internal"],
+        "summary": "[UI] WordNet synonyms for a word",
+        "description": "Internal endpoint called by the synonym popup. Uses Lesk WSD when a sentence context is provided. Returns candidates ranked by Zipf frequency + Indic familiarity.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "word":    { "type": "string", "description": "Word to look up" },
+                  "dm_pos":  { "type": "string", "enum": ["n", "v", "adj", "adv"], "description": "POS hint" },
+                  "context": { "type": "string", "description": "Sentence containing the word (enables Lesk WSD)" },
+                  "max":     { "type": "integer", "default": 10 }
+                },
+                "required": ["word"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Synonym list with Zipf scores and Oxford band flags" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeRequest": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The story or passage to analyse. Any length, but 50–2000 words gives the most reliable scores.",
+            "example": "Once there was a clever king named Birbal. He solved every puzzle with ease."
+          },
+          "target_grade": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8,
+            "default": 5,
+            "description": "The intended school grade for the text. Used to compute NCERT band overlays on the radar."
+          }
+        }
+      },
+      "PanelsRequest": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string" },
+          "target_grade": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8,
+            "default": 5
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["D1", "D2", "D3", "D4", "D7", "D10"]
+            },
+            "description": "Subset of dimensions to render. Omit to get all six.",
+            "example": ["D1", "D3", "D4"]
+          }
+        }
+      },
+      "RadarFeatureEntry": {
+        "type": "object",
+        "description": "Per-feature radar payload. See schema.radar.features[code] in the /api/v1/analyze response for full documentation of each field.",
+        "properties": {
+          "label":            { "type": "string", "example": "Age of acquisition" },
+          "heading":          { "type": "string", "example": "Lexical", "description": "Axis group on the radar" },
+          "grade":            { "type": "number", "example": 5.2, "description": "Continuous grade-equivalent (2–8 scale)" },
+          "z_score":          { "type": "number", "example": 0.41, "description": "Sign-corrected z-score vs. NCERT corpus (clamped ±3)" },
+          "raw_value":        { "type": "number", "example": 7.83, "description": "Raw extracted feature value" },
+          "ncert_status":     { "type": "string", "enum": ["below", "in_range", "above", "unknown"] },
+          "ncert_band": {
+            "type": "object",
+            "description": "NCERT band for the target grade in grade-equivalent space",
+            "properties": {
+              "lo":     { "type": "number" },
+              "mean":   { "type": "number" },
+              "hi":     { "type": "number" },
+              "z_lo":   { "type": "number" },
+              "z_mean": { "type": "number" },
+              "z_hi":   { "type": "number" }
+            }
+          }
+        }
+      },
+      "ClassifierOutput": {
+        "type": "object",
+        "properties": {
+          "grade":         { "type": "integer", "example": 5 },
+          "confidence":    { "type": "number", "example": 0.38 },
+          "probabilities": {
+            "type": "object",
+            "description": "Grade string → probability",
+            "example": { "2": 0.04, "3": 0.08, "4": 0.15, "5": 0.38, "6": 0.20, "7": 0.10, "8": 0.05 }
+          }
+        }
+      },
+      "FeaturesResponse": {
+        "type": "object",
+        "properties": {
+          "predicted_grade": { "type": "integer", "example": 5 },
+          "target_grade":    { "type": "integer", "example": 5 },
+          "word_count":      { "type": "integer", "example": 87 },
+          "features": {
+            "type": "object",
+            "description": "Keyed by feature code (a_syll_pw, word_difficulty, …). See RADAR_FEATURES in feature_scoring.py for the full list.",
+            "additionalProperties": { "$ref": "#/components/schemas/RadarFeatureEntry" }
+          },
+          "readability": {
+            "type": "object",
+            "description": "Standard readability formula scores",
+            "properties": {
+              "Flesch Reading Ease":  { "type": "number" },
+              "Flesch-Kincaid Grade": { "type": "number" },
+              "SMOG Index":           { "type": "number" },
+              "ARI":                  { "type": "number" },
+              "Coleman-Liau":         { "type": "number" },
+              "Dale-Chall":           { "type": "number" },
+              "Gunning Fog":          { "type": "number" },
+              "Linsear Write":        { "type": "number" }
+            }
+          },
+          "classifier": { "$ref": "#/components/schemas/ClassifierOutput" }
+        }
+      },
+      "PanelsResponse": {
+        "type": "object",
+        "properties": {
+          "target_grade": { "type": "integer" },
+          "word_count":   { "type": "integer" },
+          "panels": {
+            "type": "object",
+            "description": "Keyed by dimension ID (D1, D2, …)",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "label":       { "type": "string", "example": "D3 Lexical" },
+                "description": { "type": "string", "example": "word freq · difficult words · vocab band" },
+                "html":        { "type": "string", "description": "Self-contained HTML fragment; insert into a <div> directly" },
+                "metrics":     { "type": "object", "description": "Numeric summary dict (varies by dimension)" }
+              }
+            }
+          },
+          "errors": {
+            "type": "object",
+            "nullable": true,
+            "description": "dim_id → error message for any panel that failed. null if all succeeded.",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      },
+      "WordSurface": {
+        "type": "object",
+        "properties": {
+          "syllable_count":     { "type": "integer", "example": 2 },
+          "n_phonemes":         { "type": "integer", "example": 5 },
+          "n_chars":            { "type": "integer", "example": 6 },
+          "ppc":                { "type": "number",  "example": 0.833, "description": "Phoneme-per-character ratio" },
+          "spc":                { "type": "number",  "example": 0.333, "description": "Syllable-per-character ratio" },
+          "orthographic_depth": { "type": "string",  "enum": ["shallow", "medium", "deep"] },
+          "is_polysyllabic":    { "type": "boolean" },
+          "syllable_chunks":    { "type": "array", "items": { "type": "string" }, "example": ["clever"] }
+        }
+      },
+      "WordMorphology": {
+        "type": "object",
+        "properties": {
+          "morpheme_count": { "type": "integer", "example": 2 },
+          "morphemes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": { "type": "string", "example": "un" },
+                "role": { "type": "string", "enum": ["root", "prefix", "suffix"] }
+              }
+            }
+          },
+          "is_compound": { "type": "boolean" }
+        }
+      },
+      "WordLexical": {
+        "type": "object",
+        "properties": {
+          "cefr_level":       { "type": "string", "nullable": true, "enum": ["A1","A2","B1","B2","C1","C2",null], "example": "B1" },
+          "oxford_band":      { "type": "string", "nullable": true, "enum": ["3000","5000","off_list",null], "example": "3000" },
+          "aoa_norm":         { "type": "number", "nullable": true, "example": 0.52, "description": "Normalised Age-of-Acquisition [0,1] (Kuperman 2012 + Brysbaert & Biemiller 2017, clamped 3y→0, 15y→1). Higher = acquired later = harder. Used by the D3 'Difficult Words' panel: flagged when aoa_norm >= grade threshold." },
+          "aoa_source":       { "type": "string", "nullable": true, "example": "Kuperman 2012", "description": "Data source for aoa_norm: 'Kuperman 2012', 'Brysbaert & Biemiller 2017', 'Zipf ≈ X.X (frequency-based proxy)', or null." },
+          "word_difficulty":  { "type": "number", "nullable": true, "example": 1.2, "description": "5.0 - concreteness (Brysbaert 2014). Matches the radar's lexical axis (r=+0.54 with NCERT grade)." },
+          "concreteness":     { "type": "number", "nullable": true, "example": 3.8, "description": "Brysbaert 2014 concreteness: 1=abstract, 5=concrete. Used to derive word_difficulty for the radar; not used for word highlighting (see aoa_norm)." },
+          "dale_chall_easy":  { "type": "boolean", "example": true },
+          "warriner_valence": { "type": "number", "nullable": true, "example": 6.2, "description": "Warriner 2013 valence: 1=negative, 5=neutral, 9=positive" },
+          "zipf_frequency":   { "type": "number", "nullable": true, "example": 4.8, "description": "Zipf-scale word frequency: 1=rare, 7=very common" },
+          "is_indic_word":    { "type": "boolean", "example": false }
+        }
+      },
+      "WordSyntactic": {
+        "type": "object",
+        "properties": {
+          "clause_depth":  { "type": "integer", "example": 2, "description": "Depth in parse tree (0 = root)" },
+          "dep_relation":  { "type": "string",  "example": "nsubj" },
+          "head_text":     { "type": "string",  "example": "solved" }
+        }
+      },
+      "WordNER": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "label":       { "type": "string", "example": "PERSON" },
+          "entity_text": { "type": "string", "example": "Birbal" }
+        }
+      },
+      "Synonym": {
+        "type": "object",
+        "properties": {
+          "word":       { "type": "string",  "example": "intelligent" },
+          "pos":        { "type": "string",  "example": "adj" },
+          "definition": { "type": "string",  "example": "having the capacity for thought and reason" }
+        }
+      },
+      "WordEntry": {
+        "type": "object",
+        "properties": {
+          "word_index":      { "type": "integer", "example": 7, "description": "Global word index (0-based)" },
+          "sent_word_index": { "type": "integer", "example": 3, "description": "Position within sentence (0-based)" },
+          "text":            { "type": "string",  "example": "clever" },
+          "lemma":           { "type": "string",  "example": "clever" },
+          "pos":             { "type": "string",  "example": "ADJ" },
+          "tag":             { "type": "string",  "example": "JJ" },
+          "dep_relation":    { "type": "string",  "example": "amod" },
+          "head_text":       { "type": "string",  "example": "king" },
+          "is_content_word": { "type": "boolean", "example": true },
+          "surface":         { "$ref": "#/components/schemas/WordSurface" },
+          "morphology":      { "$ref": "#/components/schemas/WordMorphology" },
+          "lexical":         { "$ref": "#/components/schemas/WordLexical" },
+          "syntactic":       { "$ref": "#/components/schemas/WordSyntactic" },
+          "ner":             { "$ref": "#/components/schemas/WordNER" },
+          "synonyms": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Synonym" }
+          }
+        }
+      },
+      "Connective": {
+        "type": "object",
+        "properties": {
+          "text":        { "type": "string",  "example": "because" },
+          "category":    { "type": "string",  "enum": ["additive","contrastive","causal","temporal","conditional","purposive","exemplifying","summative"], "example": "causal" },
+          "char_offset": { "type": "integer", "example": 42 }
+        }
+      },
+      "SentenceEntry": {
+        "type": "object",
+        "properties": {
+          "index":      { "type": "integer", "example": 0 },
+          "text":       { "type": "string",  "example": "Once there was a clever king named Birbal." },
+          "char_start": { "type": "integer", "example": 0 },
+          "char_end":   { "type": "integer", "example": 41 },
+          "surface": {
+            "type": "object",
+            "properties": {
+              "word_count":              { "type": "integer" },
+              "avg_syllables_per_word":  { "type": "number" },
+              "polysyllabic_word_count": { "type": "integer" }
+            }
+          },
+          "syntactic": {
+            "type": "object",
+            "properties": {
+              "word_count":      { "type": "integer" },
+              "tree_height":     { "type": "integer", "description": "Max parse-tree depth" },
+              "clause_count":    { "type": "integer" },
+              "is_long_outlier": { "type": "boolean" }
+            }
+          },
+          "coherence": {
+            "type": "object",
+            "properties": {
+              "cosine_sim_to_prev":           { "type": "number", "nullable": true, "description": "SBERT cosine sim to preceding sentence. null for first sentence." },
+              "cosine_sim_to_next":           { "type": "number", "nullable": true },
+              "content_word_overlap_to_prev": { "type": "number", "nullable": true, "description": "Jaccard overlap of content-word lemma sets" },
+              "content_word_overlap_to_next": { "type": "number", "nullable": true },
+              "connectives": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Connective" }
+              }
+            }
+          },
+          "words": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WordEntry" }
+          }
+        }
+      },
+      "AnalyzeResponse": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "properties": {
+              "word_count":     { "type": "integer" },
+              "sentence_count": { "type": "integer" },
+              "target_grade":   { "type": "integer" },
+              "generated_at":   { "type": "string", "format": "date-time" }
+            }
+          },
+          "schema": {
+            "type": "object",
+            "description": "Self-describing constants block. Contains: corpus info, radar feature descriptions + NCERT bands per grade, AoA normalization + grade thresholds, readability formula descriptions + NCERT bands, connectives taxonomy, feature normalization details, and key-by-key docs for word/sentence/story fields. Read this once instead of source code."
+          },
+          "story": {
+            "type": "object",
+            "properties": {
+              "grade": {
+                "type": "object",
+                "properties": {
+                  "predicted":         { "type": "integer", "example": 5 },
+                  "classifier_output": { "$ref": "#/components/schemas/ClassifierOutput" }
+                }
+              },
+              "radar": {
+                "type": "object",
+                "description": "11-axis radar. Key = feature code (a_syll_pw, word_difficulty, …). See schema.radar.features for descriptions.",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "label":            { "type": "string" },
+                    "heading":          { "type": "string" },
+                    "raw_value":        { "type": "number", "nullable": true },
+                    "z_score":          { "type": "number", "nullable": true },
+                    "grade_continuous": { "type": "number", "nullable": true },
+                    "ncert_band": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "lo":     { "type": "number" },
+                        "mean":   { "type": "number" },
+                        "hi":     { "type": "number" },
+                        "z_lo":   { "type": "number" },
+                        "z_mean": { "type": "number" },
+                        "z_hi":   { "type": "number" }
+                      }
+                    }
+                  }
+                }
+              },
+              "readability": {
+                "type": "object",
+                "description": "Standard formula scores. Keys: Flesch Reading Ease, Flesch-Kincaid Grade, SMOG Index, ARI, Coleman-Liau, Dale-Chall, Gunning Fog, Linsear Write."
+              },
+              "raw_features": {
+                "type": "object",
+                "description": "All 64 extracted features passed to the classifier. Keys match NCERT Excel column names."
+              }
+            }
+          },
+          "sentences": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SentenceEntry" }
+          }
+        }
+      }
+    }
+  }
+}

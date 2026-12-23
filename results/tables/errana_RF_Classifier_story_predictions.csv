@@ -1,0 +1,173 @@
+story_index,true_grade,predicted_grade,error,abs_error,correct,within_1,text_snippet
+34,4,6,2,2,False,False,"Once upon a time, in a small village at the foot of the mighty Himalayas, lived a young girl named Minam. She loved to listen to stories abo..."
+40,4,2,-2,2,False,False,"One day, grandfather gave my brother and me some money. ""Go and buy books,"" he said. We were both very happy. We both love to read. Should w..."
+43,4,2,-2,2,False,False,"Once upon a time, humans and animals lived together. They had a disagreement about their superiority. The humans challenged Aakho and the ch..."
+46,5,3,-2,2,False,False,"When the gong sounds ten in the morning and I walk to school by our lane, Every day I meet the hawker crying, ""Bangles, crystal bangles!"" Th..."
+61,6,8,2,2,False,False,"YOU may not believe this story. But I can tell you it is true, because I have been to Pambupatti, a village on the edge of the jungle. It is..."
+62,6,8,2,2,False,False,"SAEEDA'S mother had been ailing for a long time — fever, cough, body-ache, painful joints and what not. Treated by a variety of physicians f..."
+70,6,8,2,2,False,False,"DESERTS are the driest places on earth and sometimes go for months, or even years, without rain. But even the desert animals cannot survive ..."
+71,6,4,-2,2,False,False,"EVERY year on the occasion of Eid, there was a fair in our village. Eid was celebrated only one day but the fair lasted many days. Tradesmen..."
+72,6,8,2,2,False,False,"THERE was once a wrestler called Vijay Singh. A tall man with massive shoulders and muscular arms, he towered over others like a giant. Vija..."
+74,6,8,2,2,False,False,"THOUGH the house and grounds belonged to my grandparents, the magnificent old banyan tree was mine — chiefly because Grandfather, at sixty-f..."
+89,7,5,-2,2,False,False,"Mr Wonka said, ""So once again I rolled up my sleeves and set to work. Once again I squeezed my brain, searching for the new recipe... I had ..."
+116,8,6,-2,2,False,False,"IN the beginning, when the world was new and the Animals were just beginning to work for Man, there was a Camel, and he lived in the middle ..."
+124,8,6,-2,2,False,False,"The years hurried on, and brought white hairs upon the head of Ernest, and made wrinkles across his forehead and furrows in his cheeks. He w..."
+138,5,3,-2,2,False,False,Deep in a forest stood a very tall tree. Its leafy branches spread out like strong arms. This tree was the home of a flock of wild geese. Th...
+146,8,6,-2,2,False,False,"""I hope it rains at least today,"" Velu thought, as he opened his eyes. Velu was a farmer. The sun was beginning to rise, glowing crimson lik..."
+0,2,3,1,1,False,True,"Once, there was a little girl named Tara. She lived with her mother. They were very poor. One day she went to a forest. There she met an old..."
+2,2,3,1,1,False,True,"Little Onshangla returned from the school. She opened the door quietly. She kept her bag on the table quietly. Her mother looked at her. ""On..."
+8,2,3,1,1,False,True,"Once upon a time, there lived a donkey named Goopu. He had worked for many years in the house of a farmer. He had carried many heavy sacks o..."
+9,2,3,1,1,False,True,"One morning, as Haldi walked to school, she met a giraffe. The giraffe wore big glasses and held a book in his hand. He smiled and said, ""Go..."
+15,2,3,1,1,False,True,"Once there lived a lazy grasshopper. He didn't like to work. All day long he sang songs and played in the warm sunshine. ""Hee, Hee! Look at ..."
+16,3,4,1,1,False,True,"Mother, your baby is silly! She is so very childish! She does not know the difference between the lights in the streets and the bright stars..."
+17,3,2,-1,1,False,True,"It is early morning. The road is asleep. Everything is quiet. But listen! The birds are calling softly. ""Chirrup, chirrup, chirrup,"" say the..."
+19,3,2,-1,1,False,True,"Once upon a time, an old man planted some turnip seeds. The turnip seeds grew. The turnip seeds grew and grew. ""I want to pull up the enormo..."
+20,3,4,1,1,False,True,The magic garden was in a school playground. It was very pretty. Sunflowers and roses stood high against the wall. There were also marigolds...
+25,3,4,1,1,False,True,"Once upon a time, there was a farmer who liked fruits. So, he decided to grow fruits on his land. He worked hard to grow a variety of fruits..."
+26,3,4,1,1,False,True,"Madhu loved food. He always wanted to eat different kinds of food and snacks. He was never tired of eating. Every day, at noon, he would sit..."
+28,3,4,1,1,False,True,"There was a girl named Rani who lived in a village. She was very curious and used to ask many questions to her family, teachers and friends...."
+29,3,2,-1,1,False,True,"There was a boy called Badal. He lived with his mother in a village and they were very happy. One evening, when Badal was returning from sch..."
+31,4,3,-1,1,False,True,"One day, Nasruddin was chatting with his friends. He began to boast, ""No one can match my skill in archery. I string the bow, take an aim, a..."
+32,4,3,-1,1,False,True,"Shetty the magician was returning home, when all of a sudden it began to rain. It rained heavily. Shetty looked around for shelter and saw a..."
+33,4,3,-1,1,False,True,"Once upon a time, an old carpenter bought a very queer piece of wood. As he used his plane on it, he heard a little laughing voice say, ""Sto..."
+35,4,5,1,1,False,True,"Long ago, in France, a little boy named Louis Braille was playing outside his home. He was three years old. His father, a blacksmith, was wo..."
+36,4,5,1,1,False,True,"Dear Children, Namaste! How are you all? I'm sure you are happy and safe, and enjoying school. Some of you reach school on foot, some by bic..."
+38,4,3,-1,1,False,True,"The milkman's cow was in a bad mood. It sat in the middle of the road and refused to move. The milkman begged the cow to get up. ""The childr..."
+42,4,3,-1,1,False,True,It was the summer of 1880. A healthy baby girl was born in a small town in Alabama. Her parents loved her dearly and named her Helen Keller....
+44,4,5,1,1,False,True,"In a lush forest lived an old stag who was known for his kindness. Each day, he warmly greeted his fellow animals and birds. Though the fore..."
+45,5,6,1,1,False,True,"Long long ago a Sultan, whose name was Shahriar, ruled over a large kingdom. His queen was a good storyteller. Each night she would tell a s..."
+50,5,6,1,1,False,True,"Many years ago, at the foothills of the Kaatskill (Kat-skill) mountains, was a little village. In the village lived a simple, good-natured f..."
+53,5,4,-1,1,False,True,"Once, the Maharaja of Travancore ordered a grand dinner in his palace. In the afternoon before the dinner, the Maharaja entered the kitchen ..."
+54,5,6,1,1,False,True,"Long, long ago, in the land of Kangleipak in Manipur, there lived a Ningthou and a Leima. They were loved dearly by the people. The Ningthou..."
+55,5,6,1,1,False,True,"Once upon a time, not so very long ago, there was a small boy called Hari. Although he wasn't very big, he was strong, and he loved to tease..."
+59,6,5,-1,1,False,True,"Gajaraj, the elephant, lived in the best booth of the royal stables. The king was fond of Gajaraj, and he had ordered that the elephant shou..."
+63,6,5,-1,1,False,True,"WE know enough about what sleep is, though we don't know what exactly causes sleep. Sleep is a state of rest — an unconscious rest. When we ..."
+68,6,5,-1,1,False,True,"ONCE a farmer and his wife lived in a village with their small son. They loved him very much. ""We must have a pet,"" the farmer said to his w..."
+69,6,5,-1,1,False,True,"THERE once lived a bird and her two new-born babies in a forest. They had a nest in a tall, shady tree and there the mother bird took care o..."
+78,6,5,-1,1,False,True,"PATRICK never did homework. ""Too boring,"" he said. He played hockey and basketball and Nintendo instead. His teachers told him, ""Patrick! Do..."
+82,6,5,-1,1,False,True,Rama Natha was the son of a rich landlord. His father left him large tracts of land when he died. But Rama Natha did not spend even one day ...
+84,7,8,1,1,False,True,"Cricket grew out of the many stick-andball games played in England 500 years ago. The word ""bat"" is an old English word that simply means st..."
+87,7,8,1,1,False,True,"I knew him from the days of my extreme youth, because he made my father's boots. He lived with his elder brother in his shop, which was in a..."
+88,7,8,1,1,False,True,"As we walked back towards the clinic Seven said, ""He doesn't look anything like a monster, Maya. But did you see how thin he is? Maybe he's ..."
+90,7,6,-1,1,False,True,"Early man didn't know what fire was, but he must have seen the damage it could cause. He must have watched lightning and volcanoes long befo..."
+91,7,6,-1,1,False,True,"NAME the smallest insect you have seen, and the wisest. Is it the fly? No, it isn't. Is it the mosquito? No, not the mosquito. Then it must ..."
+93,7,8,1,1,False,True,"Dear Ananda, Hope you are all doing well! Do you remember our last conversation about war and the importance of peace? We talked about how I..."
+94,7,8,1,1,False,True,"It was almost noon, and the jungle was very still, very silent. Heat waves shimmered along the railway embankment where it cut a path throug..."
+95,7,8,1,1,False,True,"""Who put that water bag here?"" roared my father from the front doorstep. ""Your burglar alarm,"" I hissed to my brother Anand, who was getting..."
+97,7,8,1,1,False,True,"""TILLOO! How often have you been told not to go that way?"" ""But why does Daddy go there every day?"" ""Because that's his job, Tilloo!"" ""That ..."
+99,7,6,-1,1,False,True,THERE was once a lady who lived in an old manor-house on the border of a big forest. This lady had a pet bear she was very fond of. It had b...
+101,7,8,1,1,False,True,"MR PURCELL did not believe in ghosts. Nevertheless, the man who bought the two doves, and his strange act immediately thereafter, left him w..."
+102,7,6,-1,1,False,True,"LONG, long ago the elephant had no trunk. He had only a bulgy nose, as big as a boot. He could wiggle it from side to side, but couldn't pic..."
+103,7,8,1,1,False,True,SOAPY moved restlessly on his seat in Madison Square. There are certain signs to show that winter is coming. Birds begin to fly south. Peopl...
+104,7,6,-1,1,False,True,THOSE of us who live in regions covered with forests and surrounded by hills may find it difficult to imagine what a desert is really like. ...
+105,7,8,1,1,False,True,"TIMOTHY, the tiger-cub, was discovered by Grandfather in the Terai jungle near Dehra. One day, when Grandfather was strolling down the fores..."
+109,8,7,-1,1,False,True,"Encyclopedia Brown is a young boy who lives in Idaville, USA. His father is the Chief of Police. In spite of being so young he often helps h..."
+110,8,7,-1,1,False,True,"One day, when Rakesh was six, he walked home from the Mussoorie bazaar eating cherries. They were a little sweet, a little sour; small, brig..."
+112,8,7,-1,1,False,True,"RANJI had been less than a month in Rajpur when he discovered the pool in the forest. It was the height of summer, and his school had not ye..."
+114,8,7,-1,1,False,True,"EVERY afternoon, as they were coming from school, the children used to go and play in the Giant's garden. It was a large lovely garden, with..."
+115,8,7,-1,1,False,True,"WHEN the Kanyakumari Express pulled in at Chennai Central, it took Velu some time to get off. When he finally stood on the platform, his leg..."
+117,8,7,-1,1,False,True,The first day of monsoon mist. And it's strange how all the birds fall silent as the mist comes climbing up the hill. Perhaps that's what ma...
+119,8,7,-1,1,False,True,"Jody allowed his thoughts to drift back to the fawn. He could not keep it out of his mind. He had held it, in his dreams, in his arms. He sl..."
+120,8,7,-1,1,False,True,"Of all the emotions which surged through me as I stood on the summit of Everest, looking over miles of panorama below us, the dominant one I..."
+123,8,7,-1,1,False,True,"I spotted it in a junk shop in Bridport, a roll-top desk. The man said it was early nineteenth century, and oak. I had wanted one, but they ..."
+125,8,7,-1,1,False,True,"THE King and Queen of Siam had many daughters, and the Queen said that it confused her to have to remember so many names. One day the King d..."
+136,3,2,-1,1,False,True,Once upon a time there was a small hill. A path went up the hill. It went through thick and lovely woods of pine and fir trees. People often...
+139,5,4,-1,1,False,True,"One hot summer morning, Suma woke up and went to brush her teeth. But when she turned on the tap, no water came out! She was surprised. Her ..."
+140,6,5,-1,1,False,True,"There was a boy called Mario who loved to have lots of friends. He showed off a lot, always talking about how many friends he had at school,..."
+141,6,5,-1,1,False,True,"Yoga is a physical, mental, and spiritual practice that originated in ancient India. The word ""Yoga"" comes from the Sanskrit root ""yuj"", whi..."
+143,7,8,1,1,False,True,"I, who cannot see, find hundreds of things to interest me through mere touch. I feel the delicate symmetry of a leaf. I pass my hands loving..."
+144,7,8,1,1,False,True,"This is a story that narrates the triumph of will, courage, determination, and dedication. Arunima Sinha's journey from a devastating accide..."
+145,7,8,1,1,False,True,The thought came to a certain king that he would never fail if he knew three things. These three things were: What is the right time to begi...
+147,8,7,-1,1,False,True,"In a world where women's potential in science, technology, engineering, and mathematics (STEM) is being recognised beyond doubt, India has s..."
+150,8,7,-1,1,False,True,"One afternoon, when the sun was going down, a mother and her little boy sat at the door of their cottage, talking about the Great Stone Face..."
+153,3,2,-1,1,False,True,It is evening. Ramesh and his family are about to leave the park. They were in the park on a picnic. Ramesh felt someone calling him. He loo...
+155,4,3,-1,1,False,True,Sagar lived uphill in a cottage with his parents and his sister. His father was a Forest Officer in the sanctuary. One day Sagar was walking...
+157,4,3,-1,1,False,True,"Agnes was born in Europe on 27 August, 1910. In 1931, she adopted the name ""Teresa"". At the age of eighteen, she became a nun. She came to I..."
+158,4,5,1,1,False,True,"It was a hot summer day. Daisy's father looked tired as he entered the house. ""Why do you look so tired?"" asked Daisy's mother giving him a ..."
+159,4,5,1,1,False,True,Tina always dreamt of becoming a police officer. She loved fantasies and adventures. One day she was going to school with her school bag on ...
+161,5,4,-1,1,False,True,Young Mili lived with her grandmother in an old house. Their pet Alsatian dog Moti was there to guard them. Everybody was scared of him. Mot...
+162,5,4,-1,1,False,True,"Christmas is a time of great cheer. All over the world, it is celebrated with great joy. It is on this day that Jesus Christ was born in Bet..."
+171,5,6,1,1,False,True,"The children were in for a shock when they returned home that evening. Abhishek, the four-year-old son of Mr. Roy, their neighbour, had been..."
+1,2,2,0,0,True,True,It was a holiday. Jeet and Babli were playing. They played many games. Both of them skipped the rope. They played hide and seek. Jeet threw ...
+3,2,2,0,0,True,True,"Hello, I am Ravi. I study in Class 2. My friend and I go to school on foot. We pass through the paddy fields, the mango grove and then reach..."
+4,2,2,0,0,True,True,"This is my town. In my town, There are streets. In my street, There are houses. In my house, There are rooms. In my room, There is a bed. On..."
+5,2,2,0,0,True,True,"Once there was a little fly. One day, he could not remember his name! He tried and tried to remember it, but it was of no use. He had forgot..."
+6,2,2,0,0,True,True,"One day Anju and Farida went to the market. Anju bought a bag and Farida bought a water bottle. Later, they went to a shop and bought a pack..."
+7,2,2,0,0,True,True,My name is Meenakshi. I come from Tamil Nadu. I speak Tamil. My favourite festival is Pongal. What is your name? I am Ramu. I come from Guja...
+10,2,2,0,0,True,True,"""I want to be big,"" says Little Monkey. ""I want to be strong."" A wise woman hears him. ""Take this magic wand,"" she says, ""and all your wishe..."
+11,2,2,0,0,True,True,"Sunu-sunu, the snail, was visiting his friends, the ants. They climbed all over him. Hee! Hee! Hee! They climbed under him. Hee! Hee! Hee! S..."
+12,2,2,0,0,True,True,"One day, a nut fell on Funny Bunny. ""Ouch! The sky is going to fall!"" said Funny Bunny. ""I must tell the King."" On the way, he met Henny Pen..."
+13,2,2,0,0,True,True,"Once there was a girl with curly hair. Her name was Curlylocks. One day, she went into the forest near her house. She saw a cottage. ""Is any..."
+14,2,2,0,0,True,True,"One day, Akbar drew a line on the floor and ordered, ""Make this line shorter, but don't rub out any part of it."" No one knew what to do. Eac..."
+18,3,3,0,0,True,True,A yellow butterfly flew around in Sonu's garden. Sonu saw the butterfly. He ran to catch it. The butterfly flew to the rose bed. It sat on a...
+21,3,3,0,0,True,True,"There was a mother tiger and her small tiger cub. They lived near a river in a shady jungle. When the sky was dark, the mother tiger hunted ..."
+22,3,3,0,0,True,True,"There were four friends — Circle, Square, Triangle and Rectangle. One day there began a fight between the friends. Each of them said they we..."
+23,3,3,0,0,True,True,"It was a holiday. The local market was full of people. The toy shop opened at 9 a.m. There were many toys like wooden toys, soft toys, board..."
+24,3,3,0,0,True,True,"There was great joy in Nina's house. Nina's aunt was getting married. Nina, her father, mother and little brother were all going to Delhi fo..."
+27,3,3,0,0,True,True,"Chanda Mama! At times round as a circle and at times different. Once, he started counting the stars. 1 ... 2 ... 3 ... 10 ... 21 ... 45 ... ..."
+30,3,3,0,0,True,True,Meena walked towards the stream near the bamboo bridge. She bent a little and put a paper boat in the water. It sailed down the stream swift...
+37,4,4,0,0,True,True,Chinna was a little boy who lived in a village. He studied in grade 4. He was a bright boy who liked to read storybooks and learn new things...
+39,4,4,0,0,True,True,A learned Pundit once visited the court of Akbar. He told the King and his courtiers that he had mastery over many different languages. The ...
+41,4,4,0,0,True,True,"One day, Alice was lying under a tree listening to her sister reading a story. Suddenly, she saw a white rabbit scamper by. He had pink eyes..."
+47,5,5,0,0,True,True,The busy district of Firozabad in Uttar Pradesh is popular for its rich tradition of glassware. Ravi was a skilled glass artisan who lived i...
+48,5,5,0,0,True,True,"Once upon a time, there lived a farmer in a small village. He had two fields. He used to work very hard. When he prospered, he bought anothe..."
+49,5,5,0,0,True,True,"Water conservation is a practice that has existed for centuries. Even hundreds of years ago, there were huge water storage structures. These..."
+51,5,5,0,0,True,True,"On the 16th of June 1730 we discovered land. Our captain sent a dozen men with vessels for water, if any could be found. When we came to lan..."
+52,5,5,0,0,True,True,"One day, when I was going towards my boat, I was surprised to see the footprint of a man on the sand. I stood amazed! I listened; I looked a..."
+56,5,5,0,0,True,True,"That evening they were on the train from San Fransisco to New York, which was three thousand seven hundred and eighty six miles away. In sev..."
+57,5,5,0,0,True,True,"It was a summer afternoon. Gopi was sitting in the veranda, reading a book. Suddenly, he heard something rustling past and falling with a th..."
+58,5,5,0,0,True,True,"In a quiet village, a rich merchant kept a bright and talkative parrot in a cage of gold. The parrot had a sharp mind and often entertained ..."
+60,6,6,0,0,True,True,"Prabhat always wanted to win. His parents, teachers, and friends said that he did not know how to accept defeat. The fact was that he could ..."
+64,6,6,0,0,True,True,"ONCE, on the bank of a river, a monkey made a home for himself in a tree laden with fruit. He lived in it happily eating to his heart's cont..."
+65,6,6,0,0,True,True,YOU may have heard the name of Tansen — the greatest musician our country has produced. A singer called Mukandan Misra and his wife lived in...
+66,6,6,0,0,True,True,"CHRISTMAS Eve had arrived. As last-minute shoppers were going home, a thick, white sheet of snow lay over Salt Lake City, USA. Yet the light..."
+67,6,6,0,0,True,True,IN a village in Iran there once lived a shepherd. He was very poor. He did not have even a small cottage of his own. He had never been to sc...
+73,6,6,0,0,True,True,Bharat has been known worldwide as a land of wise and heroic individuals. Its rich and diverse culture has attracted numerous travellers sin...
+75,6,6,0,0,True,True,JUMMAN Shaikh and Algu Chowdhry were good friends. So strong was their bond of friendship that when either of them went away from the villag...
+76,6,6,0,0,True,True,"DOGS were once their own masters and lived the way wolves do, in freedom, until a dog was born who was ill pleased with this way of life. He..."
+77,6,6,0,0,True,True,A YOUNG woodcutter named Taro lived with his mother and father on a lonely hillside. All day long he chopped wood in the forest. Though he w...
+79,6,6,0,0,True,True,"KALPANA Chawla said that she never dreamed, as a child in Karnal, that she would cross the frontiers of space. It was enough that her parent..."
+80,6,6,0,0,True,True,"I HAD heard a great deal about Miss Beam's school, but not till last week did the chance come to visit it. When I arrived there was no one i..."
+81,6,6,0,0,True,True,"Radha : My favourite activity is climbing trees. Just outside our house, there is a mango tree which I love to go up. Its branches spread ou..."
+83,7,7,0,0,True,True,"A man I knew proposed one evening we should go for a long bicycle ride together on the following day, and I agreed. I got up early, for me; ..."
+85,7,7,0,0,True,True,"A smiling Rukku Manni threw open the door. Ravi and Meena rushed out, and Ravi pulled Mridu into the house. ""Wait, let me take off my slippe..."
+86,7,7,0,0,True,True,"In the good old days of the daimios, there lived an old couple whose only pet was a little dog. Having no children, they loved it as though ..."
+92,7,7,0,0,True,True,"KARI, the elephant, was five months old when he was given to me to take care of. I was nine years old and I could reach his back if I stood ..."
+96,7,7,0,0,True,True,"A big bright tear splashed down her nose. And another. A kingfisher swept down, its wings an arrow of blue in the sunlight. And a green liza..."
+98,7,7,0,0,True,True,"Doctor Dolittle was sitting in his kitchen talking with the Cat'sfood-Man who had come to see him with a stomach-ache. ""Why don't you give u..."
+100,7,7,0,0,True,True,ONCE upon a time there lived an old man in Almora. He was popularly known as Abbu Khan. He lived all alone except for a few goats which he a...
+106,8,8,0,0,True,True,IT was a moonless night in December. A burst of cool breeze from the window was enough to disturb the sleep of Indrani Debi. Half awake she ...
+107,8,8,0,0,True,True,"The Vijayanagara Empire was renowned for its glory, wealth, and cultural achievements. Among its many illustrious rulers, King Krishnadeva R..."
+108,8,8,0,0,True,True,"This is a tribute to the valiant Major Somnath Sharma, India's first recipient of the Param Vir Chakra, whose name is etched in the annals o..."
+111,8,8,0,0,True,True,"To the best of my knowledge, there's never been a regulation that forbids one to keep pets in a space station. No one ever thought it was ne..."
+113,8,8,0,0,True,True,"BY the time they finished their deliberations and Sir John dropped him at his hotel off Regent Street, it was 1 a.m. There was hardly any cr..."
+118,8,8,0,0,True,True,"Cambridge was my metaphor for England, and it was strange that when I left it had become altogether something else, because I had met Stephe..."
+121,8,8,0,0,True,True,"Every Monday, on his way back from work, Bepin Choudhury would drop in at Kalicharan's in New Market to buy books. Crime stories, ghost stor..."
+122,8,8,0,0,True,True,These stories are all from the Andaman and Nicobar archipelago. Ignesious was the manager of a cooperative society in Katchall. His wife wok...
+126,8,8,0,0,True,True,"""MY aunt will be down presently, Mr Nuttel,"" said a very selfpossessed young lady of fifteen. ""In the meantime you must try and put up with ..."
+127,2,2,0,0,True,True,"The peacock is our national bird. It is large in size. It has long, blue and green feathers on its tail. It spreads out its feathers like a ..."
+128,2,2,0,0,True,True,"Sikkim is a state in the north-eastern part of India. The capital of Sikkim is Gangtok. It is a nice city. People in Sikkim speak Nepali, Le..."
+129,2,2,0,0,True,True,"A group of monkeys were playing on a tree in the jungle. Suddenly, they heard the loud sound of an elephant's trumpet. The monkeys were afra..."
+130,2,2,0,0,True,True,It is Diwali today. It is a festival of light. Meenu's brother Kunal and their father have cleaned the house. Her mother has cooked special ...
+131,2,2,0,0,True,True,Carpenters make tables and chairs. Farmers grow food and keep animals. Doctors look after the ill. Barbers trim our hair. Potters make pots....
+132,2,2,0,0,True,True,"I am Jagmal. I live in a village called Chenur. In my village, there are many huts and some pucca houses too. There are mango, neem and peep..."
+133,2,2,0,0,True,True,"This is Mohan. He lives in Kuppam village. He is a potter. He uses clay to make pots, jugs, oil lamps and clay cups. He uses a potter's whee..."
+134,2,2,0,0,True,True,There are six children in it. Four children are playing carom. Two boys are watching the game. Two kittens are playing with a ball of wool. ...
+135,2,2,0,0,True,True,I am Mohit. I am seven years old. I am in Class II. I live with my parents. I have a sister too. Her name is Suguna. She is six years old. S...
+137,2,2,0,0,True,True,Yesterday there was a fair in Narela. People came there from far away places. There were many shops and stalls. People were buying and selli...
+142,6,6,0,0,True,True,"When you enter a tiny room in Moti Vavdi village, Bhavnagar, Gujarat, you will see lots of bright colours. There are many lovely things like..."
+148,8,8,0,0,True,True,You must have heard or read that travellers from various regions having different climates and cultures began to visit parts of India from e...
+149,8,8,0,0,True,True,"IT happened many years ago. I was in the fifth standard at the government school, Kambelpur, now called Atak. One day, I went to school with..."
+151,3,3,0,0,True,True,"""Mother! Mother! I have good news"", came in Cheena shouting. ""What is it?"", asked her mother. ""I have been selected to act as the Rani of Jh..."
+152,3,3,0,0,True,True,"Hello, I am Brownie, the seed. I am fat and round. I am speaking to you from the ""soil land"". Plip-plop, plip-plop... I think Mala is sprink..."
+154,4,4,0,0,True,True,It was a bright sunny morning. Rajvir Singh and his relatives were going to Pushkar to see Rajvir's newborn granddaughter. They were riding ...
+156,4,4,0,0,True,True,It was a pleasant morning. Birds were twittering among the branches. Jayant woke up and rushed out to see the birds which he loved very much...
+160,4,4,0,0,True,True,"Aman went into his garden. It was midnight. It was someone singing that woke him up. He saw a man with bright golden hair, wearing a strange..."
+163,5,5,0,0,True,True,It was a pleasant Sunday evening. Aziz hurriedly finished his schoolwork and ran out of the house. He was holding his lovely green kite. His...
+164,5,5,0,0,True,True,It was a Sunday. School was closed. Gayatri was very excited. She was going out with her father for fishing in the sea. Gayatri's father was...
+165,5,5,0,0,True,True,"We take the firmness of the earth for granted. Hence, to feel it shaking beneath our feet fills us with uneasiness. Tremors shake the founda..."
+166,5,5,0,0,True,True,"Gyanam lived in a small town with his parents. A famous river flowed by it. One summer, he visited a fair. He had great fun at the stalls. I..."
+167,5,5,0,0,True,True,"Hello, children! Would you like to make friends with me? I have a lot of friends who are adults but very few young friends from school. If y..."
+168,5,5,0,0,True,True,"Antonio was a puppet maker. He cut logs of wood, sawed them and made them into puppets. He painted the puppets in different colours. These h..."
+169,5,5,0,0,True,True,"Robin was very excited. It was his last day at school. His vacations were about to begin. On his way back he walked cheerfully, looking at t..."
+170,5,5,0,0,True,True,"Ten-year old Nina was happy that day. Her mother Meenakshi, the famous astronaut, was returning to earth after her month long space mission...."

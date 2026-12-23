@@ -1,0 +1,1498 @@
+% =============================================================================
+% references.bib
+% Master bibliography for "Readability Analysis for English Language Texts in
+% Indian School Curricula" (EMNLP 2026 long paper).
+%
+% Citation keys are stable; group below mirrors the structure of the paper:
+%   1. Cognitive / psycholinguistic foundations
+%   2. Classical & feature-based ARA
+%   3. Coh-Metrix family / multi-dimensional frameworks
+%   4. Indian / L2 readability
+%   5. Datasets and corpora
+%   6. Domain adaptation / cross-corpus
+%   7. Toolkits and resources
+%   8. Methodological references (CV, ensembling, metrics)
+%   9. XAI in education and pedagogical levelling
+%
+% Verify: many of these references come from a literature survey table; for
+%   final submission cross-check author lists, page numbers, and venues.
+% =============================================================================
+
+% Use this file for citations not found in the ACL Anthology (contained in "anthology.bib").
+% =============================================================================
+% references.bib
+% Master bibliography for "Readability Analysis for English Language Texts in
+% Indian School Curricula" (EMNLP 2026 long paper).
+%
+% Citation keys are stable; group below mirrors the structure of the paper:
+%   1. Cognitive / psycholinguistic foundations
+%   2. Classical & feature-based ARA
+%   3. Coh-Metrix family / multi-dimensional frameworks
+%   4. Indian / L2 readability
+%   5. Datasets and corpora
+%   6. Domain adaptation / cross-corpus
+%   7. Toolkits and resources
+%   8. Methodological references (CV, ensembling, metrics)
+%   9. XAI in education and pedagogical levelling
+%
+% Verify: many of these references come from a literature survey table; for
+%   final submission cross-check author lists, page numbers, and venues.
+% =============================================================================
+
+% Use this file for citations not found in the ACL Anthology (contained in "anthology.bib").
+
+@book{Aho:72,
+    author  = {Alfred V. Aho and Jeffrey D. Ullman},
+    title   = {The Theory of Parsing, Translation and Compiling},
+    year    = "1972",
+    volume  = "1",
+    publisher = {Prentice-Hall},
+    address = {Englewood Cliffs, NJ}
+}
+
+@book{APA:83,
+    author  = {{American Psychological Association}},
+    title   = {Publications Manual},
+    year    = "1983",
+    publisher = {American Psychological Association},
+    address = {Washington, DC}
+}
+
+@article{Chandra:81,
+	author = {Ashok K. Chandra and Dexter C. Kozen and Larry J. Stockmeyer},
+	year = "1981",
+	title = {Alternation},
+	journal = {Journal of the Association for Computing Machinery},
+	volume = "28",
+	number = "1",
+	pages = "114--133",
+	doi = "10.1145/322234.322243",
+}
+
+@inproceedings{andrew2007scalable,
+  title={Scalable training of {L1}-regularized log-linear models},
+  author={Andrew, Galen and Gao, Jianfeng},
+  booktitle={Proceedings of the 24th International Conference on Machine Learning},
+  pages={33--40},
+  year={2007},
+}
+
+@book{Gusfield:97,
+    author  = {Dan Gusfield},
+    title   = {Algorithms on Strings, Trees and Sequences},
+    year    = "1997",
+    publisher = {Cambridge University Press},
+    address = {Cambridge, UK}
+}
+
+@article{rasooli-tetrault-2015,
+    author    = {Mohammad Sadegh Rasooli and Joel R. Tetreault},
+    title     = {Yara Parser: {A} Fast and Accurate Dependency Parser},
+    journal   = {Computing Research Repository},
+    volume    = {arXiv:1503.06733},
+    year      = {2015},
+    url       = {http://arxiv.org/abs/1503.06733},
+    note    = {version 2}
+}
+
+@article{Ando2005,
+	Acmid = {1194905},
+	Author = {Ando, Rie Kubota and Zhang, Tong},
+	Issn = {1532-4435},
+	Issue_Date = {12/1/2005},
+	Journal = {Journal of Machine Learning Research},
+	Month = dec,
+	Numpages = {37},
+	Pages = {1817--1853},
+	Publisher = {JMLR.org},
+	Title = {A Framework for Learning Predictive Structures from Multiple Tasks and Unlabeled Data},
+	Volume = {6},
+	Year = {2005}
+}
+
+@inproceedings{interpretARA,
+author = {Zeng, Jinshan and Tong, Xianchao and Yu, Xianglong and Xiao, Wenyan and Huang, Qing},
+title = {InterpretARA: enhancing hybrid automatic readability assessment with linguistic feature interpreter and contrastive learning},
+year = {2024},
+isbn = {978-1-57735-887-9},
+publisher = {AAAI Press},
+url = {https://doi.org/10.1609/aaai.v38i17.29921},
+doi = {10.1609/aaai.v38i17.29921},
+abstract = {The hybrid automatic readability assessment (ARA) models that combine deep and linguistic features have recently received rising attention due to their impressive performance. However, the utilization of linguistic features is not fully realized, as ARA models frequently concentrate excessively on numerical values of these features, neglecting valuable structural information embedded within them. This leads to limited contribution of linguistic features in these hybrid ARA models, and in some cases, it may even result in counterproductive outcomes. In this paper, we propose a novel hybrid ARA model named InterpretARA through introducing a linguistic interpreter to better comprehend the structural information contained in linguistic features, and leveraging the contrastive learning that enables the model to understand relative difficulty relationships among texts and thus enhances deep representations. Both document-level and segment-level deep representations are extracted and used for the readability assessment. A series of experiments are conducted over four English corpora and one Chinese corpus to demonstrate the effectiveness of the proposed model. Experimental results show that InterpretARA outperforms state-of-the-art models in most corpora, and the introduced linguistic interpreter can provide more useful information than existing ways for ARA.},
+booktitle = {Proceedings of the Thirty-Eighth AAAI Conference on Artificial Intelligence and Thirty-Sixth Conference on Innovative Applications of Artificial Intelligence and Fourteenth Symposium on Educational Advances in Artificial Intelligence},
+articleno = {2173},
+numpages = {9},
+series = {AAAI'24/IAAI'24/EAAI'24}
+}
+
+
+% -----------------------------------------------------------------------------
+% 1. Cognitive / psycholinguistic foundations
+% -----------------------------------------------------------------------------
+
+@article{seidenberg1989connectionist,
+  author    = {Seidenberg, Mark S. and McClelland, James L.},
+  title     = {A distributed, developmental model of word recognition and naming},
+  journal   = {Psychological Review},
+  volume    = {96},
+  number    = {4},
+  pages     = {523--568},
+  year      = {1989}
+}
+
+@article{coltheart2001drc,
+  author    = {Coltheart, Max and Rastle, Kathleen and Perry, Conrad and Langdon, Robyn and Ziegler, Johannes},
+  title     = {{DRC}: A dual route cascaded model of visual word recognition and reading aloud},
+  journal   = {Psychological Review},
+  volume    = {108},
+  number    = {1},
+  pages     = {204--256},
+  year      = {2001}
+}
+
+@article{elman1993small,
+  author    = {Elman, Jeffrey L.},
+  title     = {Learning and development in neural networks: The importance of starting small},
+  journal   = {Cognition},
+  volume    = {48},
+  number    = {1},
+  pages     = {71--99},
+  year      = {1993}
+}
+
+@book{chall1983stages,
+  author    = {Chall, Jeanne S.},
+  title     = {Stages of Reading Development},
+  publisher = {McGraw-Hill},
+  year      = {1983},
+  note      = {Reprinted in RWD.DLU, 2019}
+}
+
+@incollection{scarborough2001rope,
+  author    = {Scarborough, Hollis S.},
+  title     = {Connecting Early Language and Literacy to Later Reading (Dis)Abilities: Evidence, Theory, and Practice},
+  booktitle = {Handbook of Early Literacy Research},
+  editor    = {Neuman, Susan B. and Dickinson, David K.},
+  publisher = {Guilford Press},
+  pages     = {97--110},
+  year      = {2001},
+  note      = {Reading Rope metaphor; The Reading League key-ideas reprint, 2023}
+}
+
+@article{seidenberg2018oraltoreading,
+  author    = {Seidenberg, Mark S. and Borkenhagen, Megan C. and Kearns, Devin M.},
+  title     = {Developmental relationship between oral language skills and reading comprehension},
+  journal   = {Child Development},
+  volume    = {89},
+  number    = {5},
+  pages     = {1821--1837},
+  year      = {2018}
+}
+
+@article{marin2020morpho,
+  author    = {Mar{\'i}n, J.},
+  title     = {The impact of morphological awareness on reading and spelling},
+  journal   = {Revista Brasileira de Educa{\c c}{\~a}o Especial},
+  year      = {2020}
+}
+
+@article{kuperman2012aoa,
+  author    = {Kuperman, Victor and Stadthagen-Gonzalez, Hans and Brysbaert, Marc},
+  title     = {Age-of-acquisition ratings for 30,000 {E}nglish words},
+  journal   = {Behavior Research Methods},
+  volume    = {44},
+  number    = {4},
+  pages     = {978--990},
+  year      = {2012}
+}
+
+@article{brysbaert2014concreteness,
+  author    = {Brysbaert, Marc and Warriner, Amy Beth and Kuperman, Victor},
+  title     = {Concreteness ratings for 40 thousand generally known {E}nglish word lemmas},
+  journal   = {Behavior Research Methods},
+  volume    = {46},
+  number    = {3},
+  pages     = {904--911},
+  year      = {2014}
+}
+
+@article{levy2008surprisal,
+  author    = {Levy, Roger},
+  title     = {Expectation-based syntactic comprehension},
+  journal   = {Cognition},
+  volume    = {106},
+  number    = {3},
+  pages     = {1126--1177},
+  year      = {2008}
+}
+
+@article{gibson2000dlt,
+  author    = {Gibson, Edward},
+  title     = {The dependency locality theory: A distance-based theory of linguistic complexity},
+  journal   = {Image, Language, Brain},
+  pages     = {95--126},
+  year      = {2000}
+}
+
+@inproceedings{roark2009incremental,
+  author    = {Roark, Brian},
+  title     = {Deriving lexical and syntactic expectation-based measures for psycholinguistic modeling via incremental top-down parsing},
+  booktitle = {Proc.\ of NAACL-HLT},
+  pages     = {324--333},
+  year      = {2001},
+  note      = {ACL Anthology N01-1021}
+}
+
+@article{vaessen2010transparent,
+  author    = {Vaessen, Anniek and Bertrand, Daisy and Tot{\'e}, Daphn{\'e} and T{\'o}th, D{\'e}nes and Cs{\'e}pe, Val{\'e}ria and Faisca, Lu{\'\i}s and Reis, Alexandra and Blomert, Leo},
+  title     = {Cognitive development of fluent word reading does not qualitatively differ between transparent and opaque orthographies},
+  journal   = {Journal of Educational Psychology},
+  volume    = {102},
+  number    = {4},
+  pages     = {827--842},
+  year      = {2010}
+}
+
+@article{frost2005orthographicdepth,
+  author    = {Frost, Ram},
+  title     = {Orthographic systems and skilled word recognition processes in reading},
+  journal   = {The Science of Reading: A Handbook},
+  pages     = {272--295},
+  year      = {2005},
+  note      = {Orthographic Depth Hypothesis}
+}
+
+@article{chetail2023spellingtransparency,
+  author    = {Chetail, Fabienne},
+  title     = {Spelling-to-pronunciation transparency for 20,000 most frequently used {E}nglish words},
+  journal   = {Behavior Research Methods},
+  year      = {2023}
+}
+
+
+% -----------------------------------------------------------------------------
+% 2. Classical & feature-based ARA
+% -----------------------------------------------------------------------------
+
+@article{flesch1948easeread,
+  author    = {Flesch, Rudolf},
+  title     = {A new readability yardstick},
+  journal   = {Journal of Applied Psychology},
+  volume    = {32},
+  number    = {3},
+  pages     = {221--233},
+  year      = {1948}
+}
+
+@techreport{kincaid1975fkfog,
+  author    = {Kincaid, J.\ Peter and Fishburne, Robert P. and Rogers, Richard L. and Chissom, Brad S.},
+  title     = {Derivation of new readability formulas (Automated Readability Index, Fog Count and Flesch Reading Ease Formula) for {N}avy enlisted personnel},
+  institution = {Naval Technical Training Command},
+  year      = {1975},
+  note      = {Research Branch Report 8-75}
+}
+
+@article{mclaughlin1969smog,
+  author    = {McLaughlin, G.\ Harry},
+  title     = {{SMOG} grading: A new readability formula},
+  journal   = {Journal of Reading},
+  volume    = {12},
+  number    = {8},
+  pages     = {639--646},
+  year      = {1969}
+}
+
+@article{dalechall1948,
+  author    = {Dale, Edgar and Chall, Jeanne S.},
+  title     = {A formula for predicting readability},
+  journal   = {Educational Research Bulletin},
+  volume    = {27},
+  pages     = {11--20, 28},
+  year      = {1948}
+}
+
+@article{colemanliau1975,
+  author    = {Coleman, Meri and Liau, T.\ L.},
+  title     = {A computer readability formula designed for machine scoring},
+  journal   = {Journal of Applied Psychology},
+  volume    = {60},
+  number    = {2},
+  pages     = {283--284},
+  year      = {1975}
+}
+
+@book{gunning1952fog,
+  author    = {Gunning, Robert},
+  title     = {The Technique of Clear Writing},
+  publisher = {McGraw-Hill},
+  year      = {1952}
+}
+
+@article{benjamin2012reviewreadability,
+  author    = {Benjamin, Rebekah George},
+  title     = {Reconstructing readability: Recent developments and recommendations in the analysis of text difficulty},
+  journal   = {Educational Psychology Review},
+  volume    = {24},
+  number    = {1},
+  pages     = {63--88},
+  year      = {2012}
+}
+
+@phdthesis{feng2010phd,
+  author    = {Feng, Lijun},
+  title     = {Automatic Readability Assessment},
+  school    = {City University of New York},
+  year      = {2010}
+}
+
+@inproceedings{heilman2007readability,
+  author    = {Heilman, Michael and Collins-Thompson, Kevyn and Callan, Jamie and Eskenazi, Maxine},
+  title     = {Combining lexical and grammatical features to improve readability measures for first and second language texts},
+  booktitle = {Proc.\ of NAACL-HLT},
+  year      = {2007}
+}
+
+@inproceedings{vajjala2012l2,
+  author    = {Vajjala, Sowmya and Meurers, Detmar},
+  title     = {On improving the accuracy of readability classification using insights from second language acquisition},
+  booktitle = {Proc.\ of the 7th Workshop on Innovative Use of NLP for Building Educational Applications (BEA)},
+  pages     = {163--173},
+  year      = {2012}
+}
+
+@inproceedings{hancke2012german,
+  author    = {Hancke, Julia and Vajjala, Sowmya and Meurers, Detmar},
+  title     = {Readability classification for {G}erman using lexical, syntactic, and morphological features},
+  booktitle = {Proc.\ of COLING},
+  pages     = {1063--1080},
+  year      = {2012}
+}
+
+@inproceedings{lee2021pushing,
+  author    = {Lee, Bruce W. and Jang, Yoo Sung and Lee, Jason Hyung-Jong},
+  title     = {Pushing on text readability assessment: A transformer meets handcrafted linguistic features},
+  booktitle = {Proc.\ of EMNLP},
+  pages     = {10669--10686},
+  year      = {2021}
+}
+
+@inproceedings{zeng2024interpretara,
+  author    = {Zeng, Jinshan and Xie, Yudong and Yu, Xiangyu and Lee, John S.\ Y. and Zhou, Ding-Xuan},
+  title     = {{InterpretARA}: Enhancing hybrid automatic readability assessment with linguistic feature interpreter and contrastive learning},
+  booktitle = {Proc.\ of AAAI},
+  year      = {2024}
+}
+
+@inproceedings{zeng2022softlabels,
+  author    = {Zeng, Jinshan and Xie, Yudong and Yu, Xiangyu and Lee, John S.\ Y. and Zhou, Ding-Xuan},
+  title     = {Enhancing automatic readability assessment with pre-training and soft labels for ordinal regression},
+  booktitle = {Findings of EMNLP},
+  pages     = {4557--4568},
+  year      = {2022}
+}
+
+@inproceedings{wilkens2024hybrid,
+  author    = {Wilkens, Rodrigo and Watrin, Patrick and Cardon, R{\'e}mi and Pintard, Alice and Gribomont, Isabelle and Fran{\c c}ois, Thomas},
+  title     = {Exploring hybrid approaches to readability: Experiments on the complementarity between linguistic features and transformers},
+  booktitle = {Findings of EACL},
+  year      = {2024}
+}
+
+@inproceedings{leevajjala2022crosslingual,
+  author    = {Lee, Justin and Vajjala, Sowmya},
+  title     = {A neural pairwise ranking model for readability assessment},
+  booktitle = {Findings of ACL},
+  year      = {2022},
+  note      = {Cross-lingual readability comparison}
+}
+
+@article{nelson2012ccssreadability,
+  author    = {Nelson, Jessica and Perfetti, Charles and Liben, David and Liben, Meredith},
+  title     = {Measures of text difficulty: Testing their predictions of grade level and reader performance},
+  journal   = {Reading and Writing Quarterly},
+  year      = {2012},
+  note      = {CCSS Text Complexity special issue}
+}
+
+
+% -----------------------------------------------------------------------------
+% 3. Coh-Metrix family / multi-dimensional frameworks
+% -----------------------------------------------------------------------------
+
+@article{grasser2004cohmetrix,
+  author    = {Graesser, Arthur C. and McNamara, Danielle S. and Louwerse, Max M. and Cai, Zhiqiang},
+  title     = {{Coh-Metrix}: Analysis of text on cohesion and language},
+  journal   = {Behavior Research Methods, Instruments, \& Computers},
+  volume    = {36},
+  number    = {2},
+  pages     = {193--202},
+  year      = {2004}
+}
+
+@book{mcnamara2014cohmetrixbook,
+  author    = {McNamara, Danielle S. and Graesser, Arthur C. and McCarthy, Philip M. and Cai, Zhiqiang},
+  title     = {Automated Evaluation of Text and Discourse with {Coh-Metrix}},
+  publisher = {Cambridge University Press},
+  year      = {2014}
+}
+
+@misc{mcnamara2013tera,
+  author    = {McNamara, Danielle S. and Graesser, Arthur C. and Cai, Zhiqiang and Dai, Jianmin},
+  title     = {{Coh-Metrix} {C}ommon {C}ore {T.E.R.A.}\ version 1.0},
+  year      = {2013},
+  howpublished = {\url{http://coh-metrix.commoncoretera.com}}
+}
+
+@article{crossley2019taaco,
+  author    = {Crossley, Scott A. and Kyle, Kristopher and McNamara, Danielle S.},
+  title     = {The Tool for the Automatic Analysis of Cohesion 2.0 ({TAACO} 2.0)},
+  journal   = {Behavior Research Methods},
+  volume    = {51},
+  pages     = {14--30},
+  year      = {2019}
+}
+
+@article{crossley2024constructs,
+  author    = {{Scott A. Crossley et al.}},
+  title     = {Developing linguistic constructs of text readability using natural language processing},
+  journal   = {Reading and Writing},
+  year      = {2024},
+  note      = {Taylor \& Francis}
+}
+
+@article{barzilay2008entitygrid,
+  author    = {Barzilay, Regina and Lapata, Mirella},
+  title     = {Modeling local coherence: An entity-based approach},
+  journal   = {Computational Linguistics},
+  volume    = {34},
+  number    = {1},
+  pages     = {1--34},
+  year      = {2008}
+}
+
+
+% -----------------------------------------------------------------------------
+% 4. Indian / L2 readability
+% -----------------------------------------------------------------------------
+
+@inproceedings{sinha2014hindi,
+  author    = {Sinha, Manjira and Dasgupta, Tirthankar and Basu, Anupam},
+  title     = {Text readability in {H}indi: A comparative study of feature performances using support vectors},
+  booktitle = {Proc.\ of ICON},
+  year      = {2014}
+}
+
+@inproceedings{sinha2012banglahindi,
+  author    = {Sinha, Manjira and Sharma, Sakshi and Dasgupta, Tirthankar and Basu, Anupam},
+  title     = {New readability measures for {B}angla and {H}indi texts},
+  booktitle = {Proc.\ of COLING (Posters)},
+  pages     = {1141--1150},
+  year      = {2012}
+}
+
+@article{agnihotri1991hindi,
+  author    = {Agnihotri, Rama Kant and Khanna, A.\ L.},
+  title     = {Evaluating the readability of school textbooks: An {I}ndian study},
+  journal   = {Journal of Reading Behavior},
+  year      = {1991}
+}
+
+
+@article{singh2025ncert6,
+  author    = {{Singh et al.}},
+  title     = {{E}nglish language education in transition: A comparative analysis of old and new {E}nglish {NCERT} textbooks of 6th class},
+  journal   = {International Journal for Multidisciplinary Research (IJFMR)},
+  year      = {2025}
+}
+
+@inproceedings{misquittaghosh2019cbm,
+  author    = {Misquitta, Renuka and Ghosh, Aditi},
+  title     = {Curriculum-based measurement and the levelling of texts in the {I}ndian context},
+  booktitle = {Proc.\ Indian Educational Measurement Conference},
+  year      = {2019}
+}
+
+@article{saha2021orftext,
+  author    = {Saha, Bhargav and Bailey, Alison L.},
+  title     = {Oral reading fluency text-difficulty measure for {I}ndian children},
+  journal   = {Journal of Reading Research},
+  year      = {2021}
+}
+
+@article{ryu2018koreanenglish,
+  author    = {Ryu, J.},
+  title     = {Text difficulty across grades: A comparison of {E}nglish and {K}orean texts},
+  journal   = {English Teaching},
+  year      = {2018}
+}
+
+@inproceedings{bhattacharyya2010marathi,
+  author    = {Bhattacharyya, Pushpak and others},
+  title     = {Morphological analyser for {M}arathi},
+  booktitle = {Proc.\ of ICON},
+  year      = {2010},
+  note      = {ACL Anthology W10-3604}
+}
+
+@misc{iitb2025psycholinguistic,
+  author    = {{IIT Bombay DAP Lab}},
+  title     = {Psycholinguistic features predict word duration in {H}indi read-aloud speech},
+  howpublished = {IIT Bombay Publications},
+  year      = {2025}
+}
+
+@article{velleman2014cefronline,
+  author    = {Velleman, Eric},
+  title     = {Online tools for {CEFR}-based readability assessment},
+  journal   = {Computer-Assisted Language Learning},
+  year      = {2014}
+}
+
+@article{tono2018l2cefr,
+  author    = {Tono, Yukio},
+  title     = {Corpus approaches to {L2} learner profiling research: From language use to language ability},
+  journal   = {TUFS Working Papers},
+  year      = {2018}
+}
+
+
+% -----------------------------------------------------------------------------
+% 5. Datasets and corpora
+% -----------------------------------------------------------------------------
+@inproceedings{vajjala-lucic-2018-onestopenglish,
+    title = "{O}ne{S}top{E}nglish corpus: A new corpus for automatic readability assessment and text simplification",
+    author = "Vajjala, Sowmya  and
+      Lu{\v{c}}i{\'c}, Ivana",
+    editor = "Tetreault, Joel  and
+      Burstein, Jill  and
+      Kochmar, Ekaterina  and
+      Leacock, Claudia  and
+      Yannakoudakis, Helen",
+    booktitle = "Proceedings of the Thirteenth Workshop on Innovative Use of {NLP} for Building Educational Applications",
+    month = jun,
+    year = "2018",
+    address = "New Orleans, Louisiana",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/W18-0535/",
+    doi = "10.18653/v1/W18-0535",
+    pages = "297--304",
+    abstract = "This paper describes the collection and compilation of the OneStopEnglish corpus of texts written at three reading levels, and demonstrates its usefulness for through two applications - automatic readability assessment and automatic text simplification. The corpus consists of 189 texts, each in three versions (567 in total). The corpus is now freely available under a CC by-SA 4.0 license and we hope that it would foster further research on the topics of readability assessment and text simplification."
+}
+
+@inproceedings{crossley2021clear,
+  author    = {Crossley, Scott A. and Heintz, Aron and Choi, Joon Suh and Batchelor, Jordan and Karimi, Mehrnoush},
+  title     = {The {CommonLit} ease of readability ({CLEAR}) corpus},
+  booktitle = {Proc.\ of EDM},
+  year      = {2021},
+  note      = {Extended in Behavior Research Methods, 2022}
+}
+
+@inproceedings{xu2018newselaproblems,
+  author    = {Xu, Wei and Callison-Burch, Chris and Napoles, Courtney},
+  title     = {Problems in current text simplification research: New data can help},
+  booktitle = {Proc.\ of LREC},
+  year      = {2018},
+  note      = {Newsela corpus; also TACL 2015}
+}
+
+@article{eldan2023tinystories,
+  author    = {Eldan, Ronen and Li, Yuanzhi},
+  title     = {{TinyStories}: How small can language models be and still speak coherent {E}nglish?},
+  journal   = {arXiv preprint arXiv:2305.07759},
+  year      = {2023}
+}
+
+@inproceedings{peinado2014lsa,
+  author    = {Peinado, V{\'\i}ctor and others},
+  title     = {Evaluating the use of {LSA} for readability assessment},
+  booktitle = {Proc.\ of LREC},
+  year      = {2014}
+}
+
+@inproceedings{alvamanchego2020asset,
+  author    = {Alva-Manchego, Fernando and Martin, Louis and Bordes, Antoine and Scarton, Carolina and Sagot, Beno{\^\i}t and Specia, Lucia},
+  title     = {{ASSET}: A dataset for tuning and evaluation of sentence simplification models with multiple rewriting transformations},
+  booktitle = {Proc.\ of ACL},
+  year      = {2020}
+}
+
+@article{siddharthan2014simplification,
+  author    = {Siddharthan, Advaith},
+  title     = {A survey of research on text simplification},
+  journal   = {ITL -- International Journal of Applied Linguistics},
+  volume    = {165},
+  number    = {1},
+  pages     = {259--298},
+  year      = {2014}
+}
+
+@article{zheng2022vocab,
+  author    = {Zheng, H.},
+  title     = {Vocabulary research of {E}nglish textbooks for primary and secondary schools},
+  journal   = {ResearchGate Preprint},
+  year      = {2022}
+}
+
+@misc{oxford3000,
+  author    = {{Oxford University Press}},
+  title     = {The {O}xford 3000 and {O}xford 5000 word lists},
+  howpublished = {\url{https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000}}
+}
+
+
+% -----------------------------------------------------------------------------
+% 6. Domain adaptation / cross-corpus
+% -----------------------------------------------------------------------------
+
+@inproceedings{xia2016readability,
+  author    = {Xia, Menglin and Kochmar, Ekaterina and Briscoe, Ted},
+  title     = {Text readability assessment for second language learners},
+  booktitle = {Proc.\ of the 11th Workshop on Innovative Use of NLP for Building Educational Applications (BEA)},
+  pages     = {12--22},
+  year      = {2016}
+}
+
+
+% -----------------------------------------------------------------------------
+% 7. Toolkits and resources
+% -----------------------------------------------------------------------------
+
+@misc{lftk2023,
+  author    = {Lee, Bruce W. and Lee, Jason Hyung-Jong},
+  title     = {{LFTK}: Handcrafted features in computational linguistics},
+  year      = {2023},
+  howpublished = {\url{https://github.com/brucewlee/lftk}}
+}
+
+@misc{textstat,
+  author       = {{Shivam Bansal et al.}},
+  title        = {textstat: Python package for text statistics and readability metrics},
+  howpublished = {\url{https://github.com/textstat/textstat}}
+}
+
+@misc{lingfeat,
+  author    = {Lee, Bruce W.},
+  title     = {{LingFeat}: A comprehensive {NLP} feature extraction toolkit for readability assessment},
+  howpublished = {\url{https://github.com/brucewlee/lingfeat}}
+}
+
+@inproceedings{qi2020stanza,
+  author    = {Qi, Peng and Zhang, Yuhao and Zhang, Yuhui and Bolton, Jason and Manning, Christopher D.},
+  title     = {{Stanza}: A {P}ython natural language processing toolkit for many human languages},
+  booktitle = {Proc.\ of ACL System Demonstrations},
+  year      = {2020}
+}
+
+@misc{espeakng,
+  author    = {{eSpeak NG developers}},
+  title     = {eSpeak {NG} text-to-speech},
+  howpublished = {\url{https://github.com/espeak-ng/espeak-ng}}
+}
+
+@inproceedings{virpioja2013morfessor,
+  author    = {Virpioja, Sami and Smit, Peter and Gr{\"o}nroos, Stig-Arne and Kurimo, Mikko},
+  title     = {Morfessor 2.0: {P}ython implementation and extensions for {M}orfessor baseline},
+  booktitle = {Aalto University Publication Series},
+  year      = {2013}
+}
+
+@misc{laws2014morphoquantics,
+  author    = {Laws, Jacqueline and Ryder, Chris},
+  title     = {{MorphoQuantics}: An exhaustive affix list for {E}nglish},
+  year      = {2014},
+  howpublished = {\url{https://www.morphoquantics.co.uk}}
+}
+
+@article{ehret2022morphcomp,
+  author    = {Ehret, Katharina and Szmrecsanyi, Benedikt},
+  title     = {Corpus-based approaches to morphological complexity},
+  journal   = {arXiv preprint arXiv:2204.05056},
+  year      = {2022}
+}
+
+@article{baerman2020morphcomp,
+  author    = {Baerman, Matthew and others},
+  title     = {Productivity and predictability for measuring morphological complexity},
+  journal   = {Linguistics Vanguard},
+  year      = {2020}
+}
+
+@misc{pylinguistics,
+  author    = {{Pylinguistics developers}},
+  title     = {{Pylinguistics}: Linguistic feature analysis tool},
+  year      = {2017},
+  howpublished = {OAJI}
+}
+
+@article{pedregosa2011sklearn,
+  author    = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l and Gramfort, Alexandre and Michel, Vincent and Thirion, Bertrand and Grisel, Olivier and Blondel, Mathieu and Prettenhofer, Peter and Weiss, Ron and Dubourg, Vincent and others},
+  title     = {Scikit-learn: Machine learning in {P}ython},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {12},
+  pages     = {2825--2830},
+  year      = {2011}
+}
+
+@misc{metametrics2017lexile,
+  author    = {{MetaMetrics, Inc.}},
+  title     = {The {L}exile framework for reading},
+  year      = {2017}
+}
+
+@misc{columbia2023rasch,
+  author    = {{Columbia University Mailman School of Public Health}},
+  title     = {{R}asch modeling},
+  howpublished = {\url{https://www.publichealth.columbia.edu/research/population-health-methods/rasch-modeling}}
+}
+@article{kyle2018taales,
+  author    = {Kyle, Kristopher and Crossley, Scott and Berger, Cynthia},
+  title     = {The tool for the automatic analysis of lexical sophistication ({TAALES}): version 2.0},
+  journal   = {Behavior Research Methods},
+  volume    = {50},
+  number    = {3},
+  pages     = {1030--1046},
+  year      = {2018},
+  doi       = {10.3758/s13428-017-0924-4}
+}
+
+% -----------------------------------------------------------------------------
+% 8. Methodological references (CV, ensembling, metrics)
+% -----------------------------------------------------------------------------
+
+@book{breiman1984cart,
+  author    = {Breiman, Leo and Friedman, Jerome H. and Olshen, Richard A. and Stone, Charles J.},
+  title     = {Classification and Regression Trees},
+  publisher = {Wadsworth International Group},
+  year      = {1984}
+}
+
+@article{wolpert1992stacked,
+  author    = {Wolpert, David H.},
+  title     = {Stacked generalization},
+  journal   = {Neural Networks},
+  volume    = {5},
+  number    = {2},
+  pages     = {241--259},
+  year      = {1992}
+}
+
+@article{cohen1968qwk,
+  author    = {Cohen, Jacob},
+  title     = {Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit},
+  journal   = {Psychological Bulletin},
+  volume    = {70},
+  number    = {4},
+  pages     = {213--220},
+  year      = {1968}
+}
+
+@inproceedings{basem2025barec,
+  author    = {Basem, Mohamed and Younes, Mahmoud and Ahmed, Sayed and Moustafa, Ahmed},
+  title     = {{!MSA} at {BAREC} {S}hared {T}ask 2025: Ensembling {A}rabic transformers for readability assessment},
+  booktitle = {Proc.\ of the Third Arabic Natural Language Processing Conference: Shared Tasks},
+  year      = {2025},
+  note      = {arXiv:2509.10040}
+}
+
+@article{saburao2021grouped,
+  author    = {Sabu, Kamini and Rao, Preeti},
+  title     = {Prosodic event detection in children's read speech},
+  journal   = {Computer Speech \& Language},
+  volume    = {68},
+  pages     = {101200},
+  year      = {2021}
+}
+
+
+@inproceedings{guyon2002rfe,
+  author    = {Guyon, Isabelle and Weston, Jason and Barnhill, Stephen and Vapnik, Vladimir},
+  title     = {Gene selection for cancer classification using support vector machines},
+  journal   = {Machine Learning},
+  volume    = {46},
+  number    = {1--3},
+  pages     = {389--422},
+  year      = {2002}
+}
+
+@article{mccullagh1980ordinal,
+  author    = {McCullagh, Peter},
+  title     = {Regression models for ordinal data},
+  journal   = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  volume    = {42},
+  number    = {2},
+  pages     = {109--142},
+  year      = {1980}
+}
+
+@book{witten2016datamining,
+  author    = {Witten, Ian H. and Frank, Eibe and Hall, Mark A. and Pal, Christopher J.},
+  title     = {Data Mining: Practical Machine Learning Tools and Techniques},
+  edition   = {4},
+  publisher = {Morgan Kaufmann},
+  year      = {2016}
+}
+
+@inproceedings{chen2016xgboost,
+  author    = {Chen, Tianqi and Guestrin, Carlos},
+  title     = {{XGBoost}: A scalable tree boosting system},
+  booktitle = {Proc.\ of KDD},
+  pages     = {785--794},
+  year      = {2016}
+}
+
+@inproceedings{he2023deberta,
+  author    = {He, Pengcheng and Gao, Jianfeng and Chen, Weizhu},
+  title     = {{DeBERTa}{V3}: Improving {DeBERTa} using {ELECTRA}-style pre-training with gradient-disentangled embedding sharing},
+  booktitle = {Proc.\ of ICLR},
+  year      = {2023}
+}
+
+@inproceedings{dwork2001rankaggregation,
+  author    = {Dwork, Cynthia and Kumar, Ravi and Naor, Moni and Sivakumar, D.},
+  title     = {Rank aggregation methods for the {W}eb},
+  booktitle = {Proc.\ of WWW},
+  pages     = {613--622},
+  year      = {2001}
+}
+
+@article{crammer2002ranking,
+  author    = {Crammer, Koby and Singer, Yoram},
+  title     = {Pranking with ranking},
+  journal   = {Advances in Neural Information Processing Systems},
+  volume    = {14},
+  year      = {2002}
+}
+
+@inproceedings{caruana2004ensemble,
+  author    = {Caruana, Rich and Niculescu-Mizil, Alexandru and Crew, Geoff and Ksikes, Alex},
+  title     = {Ensemble selection from libraries of models},
+  booktitle = {Proc.\ of ICML},
+  year      = {2004}
+}
+
+@inproceedings{pinney-etal-2024-incorporating,
+    title = "Incorporating Word-level Phonemic Decoding into Readability Assessment",
+    author = "Pinney, Christine  and
+      Kennington, Casey  and
+      Pera, Maria Soledad  and
+      Landau Wright, Katherine  and
+      Fails, Jerry Alan",
+    editor = "Calzolari, Nicoletta  and
+      Kan, Min-Yen  and
+      Hoste, Veronique  and
+      Lenci, Alessandro  and
+      Sakti, Sakriani  and
+      Xue, Nianwen",
+    booktitle = "Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024)",
+    month = may,
+    year = "2024",
+    address = "Torino, Italia",
+    publisher = "ELRA and ICCL",
+    url = "https://aclanthology.org/2024.lrec-main.788/",
+    pages = "8998--9009",
+}
+
+@article{breiman2001rf,
+  author    = {Breiman, Leo},
+  title     = {Random forests},
+  journal   = {Machine Learning},
+  volume    = {45},
+  number    = {1},
+  pages     = {5--32},
+  year      = {2001}
+}
+
+@book{hastie2009esl,
+  author    = {Hastie, Trevor and Tibshirani, Robert and Friedman, Jerome},
+  title     = {The Elements of Statistical Learning},
+  edition   = {2},
+  publisher = {Springer},
+  year      = {2009}
+}
+
+
+% -----------------------------------------------------------------------------
+% 9. XAI in education / pedagogical levelling / ELT
+% -----------------------------------------------------------------------------
+
+@article{khosravi2022xaied,
+  author    = {Khosravi, Hassan and Shum, Simon Buckingham and Chen, Guanliang and Conati, Cristina and Tsai, Yi-Shan and Kay, Judy and Knight, Simon and Martinez-Maldonado, Roberto and Sadiq, Shazia and Ga{\v s}evi{\'c}, Dragan},
+  title     = {Explainable artificial intelligence in education},
+  journal   = {Computers and Education: Artificial Intelligence},
+  volume    = {3},
+  pages     = {100074},
+  year      = {2022}
+}
+
+@misc{menon2019lfgr,
+  author    = {Menon, Shailaja and Jeurkar, Krithika},
+  title     = {Levelling Framework for Guided Reading ({LFGR}): {CSF} and {S}toryweaver booklet},
+  year      = {2019},
+  note      = {CSF / Storyweaver internal reference}
+}
+
+@article{sheldon1988elt,
+  author    = {Sheldon, Leslie E.},
+  title     = {Evaluating {ELT} textbooks and materials},
+  journal   = {ELT Journal},
+  year      = {1988}
+}
+
+@misc{liril2020,
+  author    = {{TATA Trusts}},
+  title     = {{LIRIL} teacher guide: Teaching and learning in {M}arathi and {K}annada},
+  year      = {2020}
+}
+
+@inproceedings{crippa2024llmproficiency,
+  author    = {Crippa, Caterina and others},
+  title     = {Controlling the language proficiency level of {LLM}s for content generation},
+  booktitle = {arXiv preprint arXiv:2406.03030},
+  year      = {2024}
+}
+@misc{ncert_repository,
+  author = {{National Council of Educational Research and Training}},
+  title = {NCERT Textbook Repository},
+  howpublished = {\url{https://ncert.nic.in/textbook.php?ln=en}},
+  note = {Accessed: 22 May 2026},
+  year = {2026}
+}
+
+@misc{azim_premji_archive,
+  author = {{Azim Premji University}},
+  title = {Schoolbooks Archive},
+  howpublished = {\url{https://schoolbooksarchive.azimpremjiuniversity.edu.in/}},
+  note = {Accessed: 22 May 2026},
+  year = {2026}
+}
+
+@misc{internet_archive,
+  author = {{Internet Archive}},
+  title = {Internet Archive},
+  howpublished = {\url{https://archive.org/}},
+  note = {Accessed: 22 May 2026},
+  year = {2026}
+}
+@misc{scert2026,
+  author       = {{State Council of Educational Research and Training (SCERT), Telangana}},
+  title        = {SCERT Telangana Textbooks for Classes 2--8 (2025--26)},
+  year         = {2026},
+  url          = {https://scert.telangana.gov.in/Displaycontent.aspx?encry=ammkNW4/gx+NeApstGPX+A==},
+  note         = {Accessed: May 2026}
+}
+
+
+
+
+@article{kyle2015lexical,
+  title={Automatically Assessing Lexical Sophistication: Indices, Tools, Findings, and Application},
+  author={Kyle, Kristopher and Crossley, Scott A.},
+  journal={TESOL Quarterly},
+  volume={49},
+  number={4},
+  pages={757--786},
+  year={2015},
+  doi={10.1002/tesq.194}
+}
+
+@article{kyle2018taales,
+  title={The Tool for the Analysis of Lexical Sophistication (TAALES): Version 2.0},
+  author={Kyle, Kristopher and Crossley, Scott A. and Berger, Christian},
+  journal={Behavior Research Methods},
+  volume={50},
+  number={3},
+  pages={1030--1046},
+  year={2018},
+  doi={10.3758/s13428-017-0924-4}
+}
+
+@incollection{tywoniw2020morphological,
+  title={Morphological Complexity of L2 Discourse},
+  author={Tywoniw, Rebecca and Crossley, Scott A.},
+  booktitle={The Routledge Handbook of Corpus Approaches to Discourse Analysis},
+  editor={Friginal, Eric and Hardy, Jack},
+  pages={269--297},
+  publisher={Routledge},
+  address={New York},
+  year={2020}
+}
+
+@incollection{coltheart1977n,
+  author    = {Coltheart, Max and Davelaar, Eileen and Jonasson, Jon T. and
+               Besner, Derek},
+  title     = {Access to the internal lexicon},
+  booktitle = {Attention and Performance {VI}},
+  editor    = {Dornic, S.},
+  publisher = {Lawrence Erlbaum Associates},
+  address   = {Hillsdale, NJ},
+  pages     = {535--555},
+  year      = {1977}
+}
+
+@article{gupta2014expectations,
+  title={Expectations vs. reality: The readability of texts in the primary grades in India},
+  author={Gupta, Renu},
+  journal={Procedia-Social and Behavioral Sciences},
+  volume={116},
+  pages={3916--3920},
+  year={2014},
+  publisher={Elsevier}
+}
+
+
+@article{Eason2012,
+  author    = {Eason, Sarah H. and Goldberg, Lindsay F. and Young, Katherine M. and Geist, Megan C. and Cutting, Laurie E.},
+  title     = {Reader-text interactions: How differential text and question types influence cognitive skills needed for reading comprehension},
+  journal   = {Journal of Educational Psychology},
+  year      = {2012},
+  volume    = {104},
+  number    = {3},
+  pages     = {515--528},
+  doi       = {10.1037/a0027182},
+  issn      = {0022-0663}
+}
+@misc{ncert2006english,
+  title        = {{National Focus Group on Teaching of English}},
+  author       = {{NCERT English}},
+  year         = {2006},
+  note         = {First Edition, March 2006},
+  url          = {https://ncert.nic.in/pdf/focus-group/english.pdf}
+}
+
+@article{challener2025fkgl,
+  author  = {Challener, David W. and Wen, Ao and Fan, Jung Wei and Liu, Hongfang and O'Horo, John and Nyman, Michael},
+  title   = {Flesch-Kincaid Grade Level Readability Scores to Evaluate Readability of Clinical Documentation During an Electronic Health Record Transition},
+  journal = {Advances in Health Informatics Science and Practice},
+  year    = {2025},
+  volume  = {1},
+  number  = {1},
+  pages   = {VBWY7913},
+  doi     = {10.63116/VBWY7913},
+  pmid    = {40979915},
+  pmcid   = {PMC12366713}
+}
+
+@software{pedregosa2012mord,
+  author = {Fabian Pedregosa},
+  title  = {\texttt{mord}: Ordinal Regression in {P}ython},
+  year   = {2012},
+  url    = {https://github.com/fabianp/mord}
+}
+
+@article{kunchukuttan2020indicnlpcorpus,
+    title={AI4Bharat-IndicNLP Corpus: Monolingual Corpora and Word Embeddings for Indic Languages},
+    author={Anoop Kunchukuttan and Divyanshu Kakwani and Satish Golla and Gokul N.C. and Avik Bhattacharyya and Mitesh M. Khapra and Pratyush Kumar},
+    year={2020},
+    journal={arXiv preprint arXiv:2005.00085},
+}
+@ONLINE{bhasha-wiki-indic,
+    author = "Soket Labs Technology and Research Private Limited",
+    title  = "Bhasha-Wiki-Indic",
+    url    = "https://soket.ai"
+}
+@software{spacy,
+  author = {Honnibal, Matthew and Montani, Ines 
+            and Van Landeghem, Sofie and Boyd, Adriane},
+  title = {{spaCy: Industrial-strength Natural 
+            Language Processing in Python}},
+  year = {2020},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.1212303},
+  url = {https://zenodo.org/record/1212303}
+}
+@article{scikit-learn,
+  author = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l 
+            and Gramfort, Alexandre and Michel, Vincent
+            and Thirion, Bertrand and Grisel, Olivier 
+            and Blondel, Mathieu and Prettenhofer, Peter
+            and Weiss, Ron and Dubourg, Vincent and 
+            Vanderplas, Jake and Passos, Alexandre and 
+            Cournapeau, David and Brucher, Matthieu and 
+            Perrot, Matthieu and Duchesnay, {\'E}douard},
+  title = {Scikit-learn: Machine Learning in {P}ython},
+  journal = {Journal of Machine Learning Research},
+  volume = {12},
+  pages = {2825--2830},
+  year = {2011},
+  url = {https://jmlr.org/papers/v12/pedregosa11a.html}
+}
+@book{nltk,
+  author = {Bird, Steven and Klein, Ewan and Loper, Edward},
+  title = {Natural Language Processing with {P}ython},
+  publisher = {O'Reilly Media},
+  year = {2009},
+  url = {https://www.nltk.org/book/}
+}
+@inproceedings{xgboost,
+  author = {Chen, Tianqi and Guestrin, Carlos},
+  title = {{XGBoost}: A Scalable Tree Boosting System},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD 
+               International Conference on Knowledge 
+               Discovery and Data Mining},
+  pages = {785--794},
+  year = {2016},
+  url = {https://dl.acm.org/doi/10.1145/2939672.2939785}
+}
+@article{breiman2001,
+  author = {Breiman, Leo},
+  title = {Random Forests},
+  journal = {Machine Learning},
+  volume = {45},
+  number = {1},
+  pages = {5--32},
+  year = {2001},
+  url = {https://link.springer.com/article/10.1023/A:1010933404324}
+}
+@misc{oxford5000,
+  author = {{Oxford University Press}},
+  title = {The {Oxford} 5000},
+  year = {2020},
+  url = {https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000}
+}
+@article{scikit-learn,
+  author  = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l and 
+             Gramfort, Alexandre and Michel, Vincent and 
+             Thirion, Bertrand and Grisel, Olivier and 
+             Blondel, Mathieu and Prettenhofer, Peter and 
+             Weiss, Ron and Dubourg, Vincent and Vanderplas, 
+             Jake and Passos, Alexandre and Cournapeau, David 
+             and Brucher, Matthieu and Perrot, Matthieu and 
+             Duchesnay, {\'E}douard},
+  title   = {Scikit-learn: Machine Learning in {P}ython},
+  journal = {Journal of Machine Learning Research},
+  volume  = {12},
+  pages   = {2825--2830},
+  year    = {2011},
+  url     = {https://jmlr.org/papers/v12/pedregosa11a.html}
+}
+@inproceedings{xgboost,
+  author = {Chen, Tianqi and Guestrin, Carlos},
+  title = {{XGBoost}: A Scalable Tree Boosting System},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD 
+               International Conference on Knowledge 
+               Discovery and Data Mining},
+  pages = {785--794},
+  year = {2016},
+  url = {https://dl.acm.org/doi/10.1145/2939672.2939785}
+}
+
+
+
+toolkit
+
+@article{brysbaert2009subtlexus,
+  title     = {Moving beyond {Ku{\v{c}}era} and {Francis}: A critical evaluation of current word frequency norms and the introduction of a new and improved word frequency measure for {American English}},
+  author    = {Brysbaert, Marc and New, Boris},
+  journal   = {Behavior Research Methods},
+  volume    = {41},
+  number    = {4},
+  pages     = {977--990},
+  year      = {2009},
+  publisher = {Springer}
+}
+
+@misc{baayen1995celex,
+  title        = {The {CELEX} Lexical Database ({CD-ROM})},
+  author       = {Baayen, R. Harald and Piepenbrock, Richard and Gulikers, Leon},
+  year         = {1995},
+  howpublished = {Linguistic Data Consortium, University of Pennsylvania},
+  address      = {Philadelphia, PA}
+}
+
+@book{kucera1967computational,
+  title     = {Computational Analysis of Present-Day {American English}},
+  author    = {Ku{\v{c}}era, Henry and Francis, W. Nelson},
+  year      = {1967},
+  publisher = {Brown University Press},
+  address   = {Providence, RI}
+}
+
+@article{kuperman2012aoa,
+  title     = {Age-of-acquisition ratings for 30,000 {English} words},
+  author    = {Kuperman, Victor and Stadthagen-Gonzalez, Hans and Brysbaert, Marc},
+  journal   = {Behavior Research Methods},
+  volume    = {44},
+  number    = {4},
+  pages     = {978--990},
+  year      = {2012},
+  publisher = {Springer}
+}
+
+@article{coltheart1981mrc,
+  title     = {The {MRC} Psycholinguistic Database},
+  author    = {Coltheart, Max},
+  journal   = {Quarterly Journal of Experimental Psychology Section A},
+  volume    = {33},
+  number    = {4},
+  pages     = {497--505},
+  year      = {1981},
+  publisher = {SAGE Publications}
+}
+
+@article{warriner2013norms,
+  title     = {Norms of valence, arousal, and dominance for 13,915 {English} lemmas},
+  author    = {Warriner, Amy Beth and Kuperman, Victor and Brysbaert, Marc},
+  journal   = {Behavior Research Methods},
+  volume    = {45},
+  number    = {4},
+  pages     = {1191--1207},
+  year      = {2013},
+  publisher = {Springer}
+}
+
+@article{balota2007elp,
+  title     = {The {English Lexicon Project}},
+  author    = {Balota, David A. and Yap, Melvin J. and Cortese, Michael J. and Hutchison, Keith A. and Kessler, Brett and Loftis, Bjorn and Neely, James H. and Nelson, Douglas L. and Simpson, Greg B. and Treiman, Rebecca},
+  journal   = {Behavior Research Methods},
+  volume    = {39},
+  number    = {3},
+  pages     = {445--459},
+  year      = {2007},
+  publisher = {Springer}
+}
+
+@misc{bnc2007,
+  title        = {The {British National Corpus}, version 3 ({BNC XML} Edition)},
+  author       = {{BNC Consortium}},
+  year         = {2007},
+  howpublished = {Distributed by Bodleian Libraries, University of Oxford, on behalf of the BNC Consortium},
+  note         = {\url{http://www.natcorp.ox.ac.uk/}}
+}
+
+@article{miller1995wordnet,
+  title     = {{WordNet}: A lexical database for {English}},
+  author    = {Miller, George A.},
+  journal   = {Communications of the ACM},
+  volume    = {38},
+  number    = {11},
+  pages     = {39--41},
+  year      = {1995},
+  publisher = {ACM}
+}
+
+
+
+
+@inproceedings{conneau2020xlmr,
+  title     = {Unsupervised Cross-lingual Representation Learning at Scale},
+  author    = {Conneau, Alexis and Khandelwal, Kartikay and Goyal, Naman and Chaudhary, Vishrav and Wenzek, Guillaume and Guzm{\'a}n, Francisco and Grave, Edouard and Ott, Myle and Zettlemoyer, Luke and Stoyanov, Veselin},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  pages     = {8440--8451},
+  year      = {2020},
+  publisher = {Association for Computational Linguistics}
+}
+
+@book{steen2010vua,
+  title     = {A Method for Linguistic Metaphor Identification: From {MIP} to {MIPVU}},
+  author    = {Steen, Gerard J. and Dorst, Aletta G. and Herrmann, J. Berenike and Kaal, Anna A. and Krennmayr, Tina and Pasma, Trijntje},
+  year      = {2010},
+  publisher = {John Benjamins},
+  address   = {Amsterdam}
+}
+
+@inproceedings{hutto2014vader,
+  title     = {{VADER}: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text},
+  author    = {Hutto, Clayton and Gilbert, Eric},
+  booktitle = {Proceedings of the International AAAI Conference on Web and Social Media (ICWSM)},
+  volume    = {8},
+  number    = {1},
+  pages     = {216--225},
+  year      = {2014}
+}
+
+@article{blei2003lda,
+  title     = {Latent {Dirichlet} Allocation},
+  author    = {Blei, David M. and Ng, Andrew Y. and Jordan, Michael I.},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {3},
+  pages     = {993--1022},
+  year      = {2003}
+}
+
+@article{mccarthy2010mtld,
+  title     = {{MTLD}, vocd-{D}, and {HD-D}: A validation study of sophisticated approaches to lexical diversity assessment},
+  author    = {McCarthy, Philip M. and Jarvis, Scott},
+  journal   = {Behavior Research Methods},
+  volume    = {42},
+  number    = {2},
+  pages     = {381--392},
+  year      = {2010},
+  publisher = {Springer}
+}
+
+@article{mckee2000vocd,
+  title     = {Measuring vocabulary diversity using dedicated software},
+  author    = {McKee, Gerard and Malvern, David and Richards, Brian},
+  journal   = {Literary and Linguistic Computing},
+  volume    = {15},
+  number    = {3},
+  pages     = {323--338},
+  year      = {2000},
+  publisher = {Oxford University Press}
+}
+
+
+
+
+
+@article{crossley2024tammi,
+  author  = {Crossley, Scott A. and Tywoniw, Rurik and Choi, Joon Suh},
+  title   = {The {Tool} for {Automatic} {Measurement} of {Morphological}
+             {Information} ({TAMMI})},
+  journal = {Behavior Research Methods},
+  year    = {2024},
+  volume  = {56},
+  number  = {6},
+  pages   = {5918--5929},
+  doi     = {10.3758/s13428-023-02324-w}
+}
+
+@article{sanchez2018morpholex,
+  author  = {S{\'a}nchez-Guti{\'e}rrez, Claudia H. and Mailhot, Hugo and
+             Deacon, S. H{\'e}l{\`e}ne and Wilson, Maximiliano A.},
+  title   = {{MorphoLex}: A derivational morphological database for 70,000
+             {English} words},
+  journal = {Behavior Research Methods},
+  year    = {2018},
+  volume  = {50},
+  number  = {4},
+  pages   = {1568--1580},
+  doi     = {10.3758/s13428-017-0981-8}
+}
+
+@article{brezina2019mci,
+  author  = {Brezina, Vaclav and Pallotti, Gabriele},
+  title   = {Morphological complexity in written {L2} texts},
+  journal = {Second Language Research},
+  year    = {2019},
+  volume  = {35},
+  number  = {1},
+  pages   = {99--119},
+  doi     = {10.1177/0267658316643125},
+  publisher = {SAGE Publications}
+}
+
+@incollection{tywoniw2020morphological,
+  author    = {Tywoniw, Rurik and Crossley, Scott A.},
+  title     = {Morphological complexity of {L2} discourse},
+  booktitle = {The {Routledge} Handbook of Corpus Approaches to Discourse Analysis},
+  editor    = {Friginal, Eric and Hardy, Jack A.},
+  publisher = {Routledge},
+  year      = {2020},
+  pages     = {269--297},
+  doi       = {10.4324/9780429259982-17}
+}
+
+@article{crossley2024tammi,
+  author  = {Crossley, Scott A. and Tywoniw, Rurik and Choi, Joon Suh},
+  title   = {The {Tool} for {Automatic} {Measurement} of {Morphological}
+             {Information} ({TAMMI})},
+  journal = {Behavior Research Methods},
+  year    = {2024},
+  volume  = {56},
+  number  = {6},
+  pages   = {5918--5929},
+  doi     = {10.3758/s13428-023-02324-w}
+}
+
+@book{cohen1988,
+  author    = {Cohen, Jacob},
+  title     = {Statistical Power Analysis for the Behavioral Sciences},
+  edition   = {2nd},
+  year      = {1988},
+  publisher = {Lawrence Erlbaum Associates},
+  address   = {Hillsdale, NJ}
+}
+
+@article{crossley2025constructs,
+  author  = {Crossley, Scott A.},
+  title   = {Developing Linguistic Constructs of Text Readability Using
+             Natural Language Processing},
+  journal = {Scientific Studies of Reading},
+  year    = {2025},
+  volume  = {29},
+  number  = {2},
+  pages   = {138--160},
+  doi     = {10.1080/10888438.2024.2422365}
+}
+
+@misc{projectgutenberg,
+  author       = {{Project Gutenberg Literary Archive Foundation}},
+  title        = {Project {G}utenberg},
+  howpublished = {\url{https://www.gutenberg.org}},
+  year         = {1971},
+  note         = {Public-domain electronic books; accessed in this work via the
+                  {NLTK} Gutenberg corpus sample (Austen, Carroll, Chesterton,
+                  King James Bible, and 14 others; $\sim$2.6M tokens of
+                  19th-century British literary English).}
+}
+
+@inproceedings{deutsch2020linguistic,
+  title     = {Linguistic Features for Readability Assessment},
+  author    = {Deutsch, Tovly and Jasbi, Masoud and Shieber, Stuart},
+  booktitle = {Proceedings of the Fifteenth Workshop on Innovative Use
+               of NLP for Building Educational Applications},
+  year      = {2020},
+  pages     = {1--17},
+  address   = {Seattle, WA, USA (Online)},
+  publisher = {Association for Computational Linguistics}
+}
+
+@inproceedings{wilkens2022fabra,
+  title     = {{FABRA}: French Aggregator-Based Readability Assessment Toolkit},
+  author    = {Wilkens, Rodrigo and Alfter, David and Wang, Xiaoou and
+               Pintard, Alice and Tack, Ana{\"i}s and Yancey, Kevin P.
+               and Fran{\c{c}}ois, Thomas},
+  booktitle = {Proceedings of the Thirteenth Language Resources and
+               Evaluation Conference (LREC)},
+  year      = {2022},
+  pages     = {1217--1233}
+}
+
+@inproceedings{santini2020visualizing,
+  title     = {Visualizing Facets of Text Complexity across Registers},
+  author    = {Santini, Marina and J{\"o}nsson, Arne and Rennes, Evelina},
+  booktitle = {Proceedings of the 1st Workshop on Tools and Resources to
+               Empower People with REAding DIfficulties (READI)},
+  year      = {2020},
+  pages     = {49--56}
+}
+
+@inproceedings{castagnos2022oll,
+  title     = {A Simple Log-based Loss Function for Ordinal Text
+               Classification},
+  author    = {Castagnos, Fran{\c{c}}ois and Mihelich, Martin and
+               Dognin, Charles},
+  booktitle = {Proceedings of the 29th International Conference on
+               Computational Linguistics (COLING)},
+  year      = {2022}
+}
+
+@article{warner2024modernbert,
+  title  = {Smarter, Better, Faster, Longer: A Modern Bidirectional
+            Encoder for Fast, Memory Efficient, and Long Context
+            Finetuning and Inference},
+  author = {Warner, Benjamin and Chaffin, Antoine and Clavi{\'e},
+            Benjamin and others},
+  journal = {arXiv preprint arXiv:2412.13663},
+  year   = {2024}
+}
+@article{pursotam2025phrasal,
+  author  = {Pursotam, Kumar and Chauhan, Siddharth and Ghosh, Sanjukta},
+  title   = {Integrating Corpus Insights in Representation of Phrasal Verbs
+             for {ESL} Learners: A Case Study of {NCERT} English Textbooks},
+  journal = {International Journal of Educational Sciences},
+  year    = {2025},
+  note    = {\url{https://www.researchgate.net/publication/394342259}}
+}
+
+@inproceedings{imperial2023closely,
+  title     = {Automatic Readability Assessment for Closely Related Languages},
+  author    = {Imperial, Joseph Marvin and Kochmar, Ekaterina},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2023},
+  year      = {2023},
+  pages     = {5371--5386},
+  address   = {Toronto, Canada},
+  publisher = {Association for Computational Linguistics},
+  url       = {https://aclanthology.org/2023.findings-acl.331/}
+}

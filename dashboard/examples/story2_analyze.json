@@ -1,0 +1,4638 @@
+{
+  "meta": {
+    "word_count": 34,
+    "sentence_count": 3,
+    "target_grade": 5,
+    "generated_at": "2026-12-23T21:55:02.935570Z"
+  },
+  "schema": {
+    "_description": "Complete documentation of every constant, scale, mapping, and scoring convention used in this JSON. Read this section to interpret any numeric value without touching source code. All sub-sections are self-contained.",
+    "corpus": {
+      "_description": "NCERT (National Council of Educational Research and Training) English reading corpus used for all z-scoring, radar bands, and classifier training. 172 stories from grades 2–8 of the Indian school curriculum.",
+      "name": "NCERT English Reading Corpus",
+      "grades": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "n_stories": 172,
+      "grade_distribution": {
+        "2": 26,
+        "3": 19,
+        "4": 21,
+        "5": 27,
+        "6": 27,
+        "7": 26,
+        "8": 26
+      }
+    },
+    "radar": {
+      "_description": "Radar plot: 11 individual linguistic features z-scored against the NCERT corpus and mapped to a continuous grade-equivalent scale. Each axis represents one directly interpretable feature. Positive z-score always means 'more grade-like' (harder), regardless of the raw feature's direction — sign-correction is applied during scoring.",
+      "grade_scale": {
+        "_description": "Continuous grade-equivalent output range for each radar axis. Values are computed by a per-feature linear regression grade = a + b * sign_corrected_z fitted on the NCERT corpus. Outputs are clamped to [RADAR_GRADE_MIN, RADAR_GRADE_MAX].",
+        "min": 1.5,
+        "max": 8.5
+      },
+      "z_clamp": {
+        "_description": "Raw z-scores are clamped to [-z_clamp, +z_clamp] before the grade mapping to prevent outliers from dominating.",
+        "value": 3.0
+      },
+      "features": {
+        "a_syll_pw": {
+          "label": "Word length",
+          "heading": "Surface",
+          "source": "LFTK (lftk.LFTK)",
+          "unit": "syllables / word (mean across all words)",
+          "description": "Average number of syllables per word across all tokens. Core surface measure: multisyllabic words are harder to decode. Pearson r ≈ +0.55 with grade in the NCERT corpus.",
+          "direction": "higher raw value → harder text (positive correlation with grade)"
+        },
+        "perc_more_freq_words_morpho_family_affix_per_cw": {
+          "label": "Morpho. familiarity",
+          "heading": "Morphology",
+          "source": "MorphoLex (backfill via morphemes pkg)",
+          "unit": "% of content words (0–100)",
+          "description": "Percentage of content words whose morphological affix-family is more frequent than the word itself — a proxy for how transparent the word's morphology is. Higher raw value = more transparent = easier. Sign-flipped on the radar so positive z-score = harder text.",
+          "direction": "higher raw value → easier text (sign-flipped on radar: positive z = harder)"
+        },
+        "dale_chall_3000_coverage": {
+          "label": "Easy-word coverage",
+          "heading": "Lexical",
+          "source": "Dale-Chall 3000 familiar-word list (backfill)",
+          "unit": "fraction 0–1 (1.0 = all tokens are Dale-Chall familiar)",
+          "description": "Fraction of tokens (excluding named entities) that appear in the Dale-Chall 3000 list of words familiar to the average 4th-grade US reader. Higher coverage = easier text. Sign-flipped on radar.",
+          "direction": "higher raw value → easier text (sign-flipped on radar: positive z = harder)"
+        },
+        "word_difficulty": {
+          "label": "Word difficulty",
+          "heading": "Lexical",
+          "source": "Brysbaert 2014 concreteness norms (40,000+ words), sign-inverted",
+          "unit": "abstractness score (0–4 scale; 0 = very concrete/easy, ~4 = very abstract/hard)",
+          "description": "Derived as word_difficulty = 5.0 - mean_concreteness, where mean_concreteness is the mean Brysbaert 2014 concreteness rating (1=abstract, 5=concrete) over content words (nouns, verbs, adjectives, adverbs) with a concreteness entry. Inverting gives a score that increases with grade, matching the concrete-to-abstract vocabulary shift across the NCERT curriculum. Indian-context words (flagged by the Bhasha-Wiki-Indic lexicon — e.g. 'mango', 'banyan', 'panchayat') are excluded: US-normed concreteness ratings do not reliably reflect Indian learners' conceptual familiarity with culturally common items. Pearson r ≈ +0.54 with grade in the NCERT corpus (strongest single lexical signal; 29% of grade variance explained).",
+          "direction": "higher raw value → harder text (positive correlation with grade)"
+        },
+        "simp_ttr": {
+          "label": "Vocabulary diversity",
+          "heading": "Lexical",
+          "source": "LFTK",
+          "unit": "ratio 0–1 (unique tokens / total tokens)",
+          "description": "Simplified Type-Token Ratio: number of unique word forms divided by total word count. Higher TTR = more lexical diversity. Short texts inflate TTR, so this is most reliable on passages of 100+ words.",
+          "direction": "higher raw value → more diverse vocabulary (positive correlation with grade)"
+        },
+        "as_TreeH_C": {
+          "label": "Sentence depth",
+          "heading": "Syntactic",
+          "source": "LingFeat (spaCy dependency parser)",
+          "unit": "tokens (mean parse-tree height per sentence)",
+          "description": "Average parse-tree height per sentence (depth from root to deepest leaf). Measures per-sentence syntactic embedding. Deeper trees signal more subordination and embedded clauses. Use as_TreeH_C (per-sentence average) rather than to_TreeH_C (total sum) because the total is length-confounded — it grows with story length, not just per-sentence depth. Pearson r ≈ +0.63 with grade in NCERT corpus.",
+          "direction": "higher raw value → harder text (positive correlation with grade)"
+        },
+        "a_word_ps": {
+          "label": "Sentence length",
+          "heading": "Syntactic",
+          "source": "LFTK",
+          "unit": "words / sentence (mean)",
+          "description": "Average number of words per sentence. Fundamental sentence-complexity proxy: longer sentences carry more propositions and require more working memory to parse.",
+          "direction": "higher raw value → harder text (positive correlation with grade)"
+        },
+        "a_adp_ps": {
+          "label": "Preposition use",
+          "heading": "Syntactic",
+          "source": "LFTK",
+          "unit": "adpositions / sentence (mean)",
+          "description": "Mean number of adpositions (prepositions / postpositions) per sentence. Higher adposition density = more prepositional phrases = more complex spatial and relational reasoning required.",
+          "direction": "higher raw value → harder text (positive correlation with grade)"
+        },
+        "as_UEnti_C": {
+          "label": "Entity richness",
+          "heading": "Cohesion",
+          "source": "LingFeat (spaCy NER)",
+          "unit": "unique named entities / sentence (mean)",
+          "description": "Mean number of unique named entities per sentence. More entities per sentence = more referents to track simultaneously, increasing cohesion demands on the reader. Pearson r ≈ +0.48 with grade in NCERT corpus.",
+          "direction": "higher raw value → harder text (positive correlation with grade)"
+        },
+        "ra_NNTo_C": {
+          "label": "Topic persistence",
+          "heading": "Cohesion",
+          "source": "LingFeat (noun-noun coreference ratio)",
+          "unit": "ratio 0–1",
+          "description": "Ratio of repeated-noun coreference to total nouns across the text. High values indicate that nouns are re-mentioned directly (noun repetition) rather than replaced by pronouns — a sign of strong topic persistence. Higher-grade texts tend to use more varied pronominal reference.",
+          "direction": "higher raw value → greater referential complexity (positive correlation with grade)"
+        },
+        "BTopc10_S": {
+          "label": "Topic breadth",
+          "heading": "Cohesion",
+          "source": "LingFeat (latent topic model — LDA on Wikipedia/SUBTLEX)",
+          "unit": "proportion 0–1",
+          "description": "Breadth of the top-10 topic distribution across the text (via LDA). Higher breadth = text covers more distinct topics = greater thematic density = higher cognitive demand.",
+          "direction": "higher raw value → harder text (positive correlation with grade)"
+        }
+      },
+      "ncert_bands": {
+        "_description": "Per-grade NCERT bands for each radar feature. lo/mean/hi are in the grade-equivalent space (e.g., 3.2, 5.0, 6.8). z_lo/z_mean/z_hi are the corresponding sign-corrected z-scores in the NCERT distribution. Use these to check whether the input text falls within the expected range for a target grade: if grade_continuous < lo, the feature is below grade level; if > hi, it is above.",
+        "grades": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "data": {
+          "a_syll_pw": {
+            "2": {
+              "lo": 4.303554956174176,
+              "mean": 4.89612639320568,
+              "hi": 5.488697830237184,
+              "z_lo": -1.5218649449112385,
+              "z_mean": -0.41762682986360805,
+              "z_hi": 0.6866112851840223
+            },
+            "3": {
+              "lo": 4.602282582328024,
+              "mean": 4.891192676531278,
+              "hi": 5.180102770734533,
+              "z_lo": -0.9651954698024678,
+              "z_mean": -0.4268206547094577,
+              "z_hi": 0.11155416038355254
+            },
+            "4": {
+              "lo": 4.7103746393315635,
+              "mean": 5.03710561881511,
+              "hi": 5.363836598298655,
+              "z_lo": -0.7637693432325775,
+              "z_mean": -0.15491650564061674,
+              "z_hi": 0.453936331951344
+            },
+            "5": {
+              "lo": 4.7670159076487675,
+              "mean": 5.268442850216647,
+              "hi": 5.769869792784527,
+              "z_lo": -0.6582201327039379,
+              "z_mean": 0.2761731020915063,
+              "z_hi": 1.2105663368869506
+            },
+            "6": {
+              "lo": 4.677404210713733,
+              "mean": 5.16942525219464,
+              "hi": 5.661446293675546,
+              "z_lo": -0.8252086932823328,
+              "z_mean": 0.09165694258152204,
+              "z_hi": 1.0085225784453768
+            },
+            "7": {
+              "lo": 4.660182536113752,
+              "mean": 5.128212678279101,
+              "hi": 5.596242820444449,
+              "z_lo": -0.8573007387469461,
+              "z_mean": 0.014858615674759677,
+              "z_hi": 0.8870179700964654
+            },
+            "8": {
+              "lo": 4.703121385724667,
+              "mean": 5.339725635656898,
+              "hi": 5.976329885589131,
+              "z_lo": -0.7772855517271419,
+              "z_mean": 0.40900631630143003,
+              "z_hi": 1.595298184330002
+            }
+          },
+          "perc_more_freq_words_morpho_family_affix_per_cw": {
+            "2": {
+              "lo": 3.460936732668107,
+              "mean": 4.211891251918555,
+              "hi": 4.962845771169004,
+              "z_lo": -1.4686671510016258,
+              "z_mean": -0.8037625234501369,
+              "z_hi": -0.13885789589864783
+            },
+            "3": {
+              "lo": 3.8627925903631146,
+              "mean": 4.251100408258258,
+              "hi": 4.639408226153401,
+              "z_lo": -1.1128588929239198,
+              "z_mean": -0.7690462406069632,
+              "z_hi": -0.4252335882900068
+            },
+            "4": {
+              "lo": 3.641055656674515,
+              "mean": 4.842057323688977,
+              "hi": 6.043058990703438,
+              "z_lo": -1.309187577989676,
+              "z_mean": -0.24580551472966997,
+              "z_hi": 0.817576548530336
+            },
+            "5": {
+              "lo": 4.551201286198155,
+              "mean": 5.244760021954015,
+              "hi": 5.938318757709875,
+              "z_lo": -0.5033331283486238,
+              "z_mean": 0.1107525466974772,
+              "z_hi": 0.7248382217435783
+            },
+            "6": {
+              "lo": 4.479863843969094,
+              "mean": 5.243656764847427,
+              "hi": 6.00744968572576,
+              "z_lo": -0.5664962017969777,
+              "z_mean": 0.10977570890404914,
+              "z_hi": 0.7860476196050761
+            },
+            "7": {
+              "lo": 4.644119558991195,
+              "mean": 5.651886891383624,
+              "hi": 6.659654223776052,
+              "z_lo": -0.42106211461819093,
+              "z_mean": 0.4712278252196605,
+              "z_hi": 1.3635177650575119
+            },
+            "8": {
+              "lo": 4.788187901623655,
+              "mean": 6.0730924413895755,
+              "hi": 7.357996981155496,
+              "z_lo": -0.29350218223292646,
+              "z_mean": 0.8441685455563142,
+              "z_hi": 1.9818392733455548
+            }
+          },
+          "dale_chall_3000_coverage": {
+            "2": {
+              "lo": 4.6159246231871665,
+              "mean": 5.042937505182403,
+              "hi": 5.469950387177638,
+              "z_lo": -1.4397263172909212,
+              "z_mean": -0.2146960503012299,
+              "z_hi": 1.0103342166884615
+            },
+            "3": {
+              "lo": 4.6997933550055135,
+              "mean": 4.976212994195058,
+              "hi": 5.252632633384603,
+              "z_lo": -1.1991206136609713,
+              "z_mean": -0.4061177824224045,
+              "z_hi": 0.38688504881616237
+            },
+            "4": {
+              "lo": 4.860032523821131,
+              "mean": 5.1276321708730395,
+              "hi": 5.395231817924948,
+              "z_lo": -0.7394205904691844,
+              "z_mean": 0.02827912281020161,
+              "z_hi": 0.7959788360895876
+            },
+            "5": {
+              "lo": 4.83006188544677,
+              "mean": 5.164079671007552,
+              "hi": 5.498097456568335,
+              "z_lo": -0.8254014605498317,
+              "z_mean": 0.13284105221210443,
+              "z_hi": 1.0910835649740405
+            },
+            "6": {
+              "lo": 4.834549706313427,
+              "mean": 5.11154031307875,
+              "hi": 5.388530919844072,
+              "z_lo": -0.8125266349267847,
+              "z_mean": -0.017885790899166483,
+              "z_hi": 0.7767550531284516
+            },
+            "7": {
+              "lo": 4.8037552189120705,
+              "mean": 5.110589230762479,
+              "hi": 5.417423242612887,
+              "z_lo": -0.9008709934080243,
+              "z_mean": -0.020614290841337344,
+              "z_hi": 0.8596424117253496
+            },
+            "8": {
+              "lo": 4.846834493576021,
+              "mean": 5.243778569887037,
+              "hi": 5.640722646198053,
+              "z_lo": -0.7772835852326182,
+              "z_mean": 0.3614841856860237,
+              "z_hi": 1.5002519566046657
+            }
+          },
+          "word_difficulty": {
+            "2": {
+              "lo": 2.7123186078936388,
+              "mean": 3.7963552671400116,
+              "hi": 4.880391926386385,
+              "z_lo": -2.161347720584127,
+              "z_mean": -1.185623025031484,
+              "z_hi": -0.2098983294788409
+            },
+            "3": {
+              "lo": 3.6492964131681194,
+              "mean": 4.745715447511771,
+              "hi": 5.842134481855424,
+              "z_lo": -1.3179884337989325,
+              "z_mean": -0.33111855319285166,
+              "z_hi": 0.6557513274132291
+            },
+            "4": {
+              "lo": 4.420732054145612,
+              "mean": 5.042145621083465,
+              "hi": 5.663559188021318,
+              "z_lo": -0.6236310986378611,
+              "z_mean": -0.06430632097375465,
+              "z_hi": 0.4950184566903518
+            },
+            "5": {
+              "lo": 4.208720590711437,
+              "mean": 5.1035180863594976,
+              "hi": 5.998315582007558,
+              "z_lo": -0.814459350476498,
+              "z_mean": -0.009065910526378774,
+              "z_hi": 0.7963275294237405
+            },
+            "6": {
+              "lo": 4.821346676602032,
+              "mean": 5.701016978022478,
+              "hi": 6.580687279442924,
+              "z_lo": -0.26304404911688295,
+              "z_mean": 0.5287336363692069,
+              "z_hi": 1.3205113218552968
+            },
+            "7": {
+              "lo": 4.742938011955371,
+              "mean": 5.414924692923681,
+              "hi": 6.086911373891992,
+              "z_lo": -0.3336184801460328,
+              "z_mean": 0.27122637829174645,
+              "z_hi": 0.8760712367295257
+            },
+            "8": {
+              "lo": 5.024766920006252,
+              "mean": 5.874254721329009,
+              "hi": 6.723742522651764,
+              "z_lo": -0.0799486220648008,
+              "z_mean": 0.684662260096289,
+              "z_hi": 1.449273142257379
+            }
+          },
+          "simp_ttr": {
+            "2": {
+              "lo": 2.6944907591761744,
+              "mean": 4.134287753221839,
+              "hi": 5.574084747267503,
+              "z_lo": -2.0373915822294824,
+              "z_mean": -0.8170669736050736,
+              "z_hi": 0.403257635019335
+            },
+            "3": {
+              "lo": 3.8232268353548187,
+              "mean": 4.832563244175449,
+              "hi": 5.84189965299608,
+              "z_lo": -1.080711983578182,
+              "z_mean": -0.2252316185279566,
+              "z_hi": 0.6302487465222689
+            },
+            "4": {
+              "lo": 3.8981190608896426,
+              "mean": 4.622635272824817,
+              "hi": 5.3471514847599915,
+              "z_lo": -1.0172357947871555,
+              "z_mean": -0.4031596670912051,
+              "z_hi": 0.21091646060474534
+            },
+            "5": {
+              "lo": 4.138450887688537,
+              "mean": 4.829147183352848,
+              "hi": 5.51984347901716,
+              "z_lo": -0.8135384376658166,
+              "z_mean": -0.22812695940143884,
+              "z_hi": 0.35728451886293894
+            },
+            "6": {
+              "lo": 4.656087393571671,
+              "mean": 5.359469263938041,
+              "hi": 6.0628511343044105,
+              "z_lo": -0.3748067490570077,
+              "z_mean": 0.22135660537288881,
+              "z_hi": 0.8175199598027854
+            },
+            "7": {
+              "lo": 5.129167643797476,
+              "mean": 5.922129777577569,
+              "hi": 6.715091911357663,
+              "z_lo": 0.02616052174035899,
+              "z_mean": 0.698249163098141,
+              "z_hi": 1.370337804455923
+            },
+            "8": {
+              "lo": 5.218878994653372,
+              "mean": 5.944094528988722,
+              "hi": 6.669310063324072,
+              "z_lo": 0.10219691407562292,
+              "z_mean": 0.7168657644524964,
+              "z_hi": 1.3315346148293699
+            }
+          },
+          "as_TreeH_C": {
+            "2": {
+              "lo": 2.5296692005943067,
+              "mean": 3.437808988654904,
+              "hi": 4.3459487767155025,
+              "z_lo": -1.8650481283649007,
+              "z_mean": -1.2103783350725528,
+              "z_hi": -0.5557085417802048
+            },
+            "3": {
+              "lo": 3.2056970056516874,
+              "mean": 4.104930243844379,
+              "hi": 5.004163482037071,
+              "z_lo": -1.3777057729088669,
+              "z_mean": -0.729456631192002,
+              "z_hi": -0.081207489475137
+            },
+            "4": {
+              "lo": 3.8981643964728647,
+              "mean": 4.64185620117129,
+              "hi": 5.385548005869716,
+              "z_lo": -0.8785122681525908,
+              "z_mean": -0.342391544827732,
+              "z_hi": 0.19372917849712684
+            },
+            "5": {
+              "lo": 4.428767730198821,
+              "mean": 5.364533963177574,
+              "hi": 6.300300196156327,
+              "z_lo": -0.49600510419225197,
+              "z_mean": 0.17858034440091194,
+              "z_hi": 0.8531657929940759
+            },
+            "6": {
+              "lo": 4.817030244196758,
+              "mean": 5.681268555408483,
+              "hi": 6.545506866620208,
+              "z_lo": -0.2161101550622001,
+              "z_mean": 0.40691145900516434,
+              "z_hi": 1.0299330730725287
+            },
+            "7": {
+              "lo": 4.8411866885168084,
+              "mean": 6.102676193362319,
+              "hi": 7.364165698207828,
+              "z_lo": -0.1986959919370952,
+              "z_mean": 0.7107004294457424,
+              "z_hi": 1.62009685082858
+            },
+            "8": {
+              "lo": 5.003733663582645,
+              "mean": 6.0860793233880175,
+              "hi": 7.16842498319339,
+              "z_lo": -0.0815173417274131,
+              "z_mean": 0.6987358953748593,
+              "z_hi": 1.4789891324771316
+            }
+          },
+          "a_word_ps": {
+            "2": {
+              "lo": 3.0093709057602216,
+              "mean": 3.6095472375107,
+              "hi": 4.209723569261179,
+              "z_lo": -1.5361245040506442,
+              "z_mean": -1.1001531513700826,
+              "z_hi": -0.6641817986895211
+            },
+            "3": {
+              "lo": 3.4119930002986596,
+              "mean": 4.131376253120962,
+              "hi": 4.850759505943265,
+              "z_lo": -1.2436576240871398,
+              "z_mean": -0.7210937153872667,
+              "z_hi": -0.19852980668739373
+            },
+            "4": {
+              "lo": 3.811455675989961,
+              "mean": 4.5672260156901165,
+              "hi": 5.322996355390272,
+              "z_lo": -0.9534857631632115,
+              "z_mean": -0.4044900765890358,
+              "z_hi": 0.14450560998513995
+            },
+            "5": {
+              "lo": 4.226237813404746,
+              "mean": 5.23704476178372,
+              "hi": 6.247851710162693,
+              "z_lo": -0.6521857618968518,
+              "z_mean": 0.08206990476429897,
+              "z_hi": 0.8163255714254498
+            },
+            "6": {
+              "lo": 4.682702706512463,
+              "mean": 5.576516059588558,
+              "hi": 6.470329412664652,
+              "z_lo": -0.3206071801174968,
+              "z_mean": 0.3286637024046425,
+              "z_hi": 0.9779345849267818
+            },
+            "7": {
+              "lo": 4.841403544815831,
+              "mean": 6.15475218929493,
+              "hi": 7.468100833774029,
+              "z_lo": -0.20532602775205544,
+              "z_mean": 0.7486975729533185,
+              "z_hi": 1.7027211736586925
+            },
+            "8": {
+              "lo": 4.866140078990661,
+              "mean": 6.144391445661979,
+              "hi": 7.422642812333297,
+              "z_lo": -0.18735727474679176,
+              "z_mean": 0.7411714724100668,
+              "z_hi": 1.6697002195669253
+            }
+          },
+          "a_adp_ps": {
+            "2": {
+              "lo": 3.3362263936988774,
+              "mean": 3.98046945228111,
+              "hi": 4.624712510863343,
+              "z_lo": -1.4304567026763892,
+              "z_mean": -0.914536760243634,
+              "z_hi": -0.39861681781087865
+            },
+            "3": {
+              "lo": 3.626970833637614,
+              "mean": 4.157725227578205,
+              "hi": 4.6884796215187965,
+              "z_lo": -1.1976239965763975,
+              "z_mean": -0.7725875561832882,
+              "z_hi": -0.347551115790179
+            },
+            "4": {
+              "lo": 3.791759981345419,
+              "mean": 4.522149948457802,
+              "hi": 5.2525399155701855,
+              "z_lo": -1.0656582633544514,
+              "z_mean": -0.48075052586893513,
+              "z_hi": 0.10415721161658115
+            },
+            "5": {
+              "lo": 4.3878388808159094,
+              "mean": 5.360155771934665,
+              "hi": 6.332472663053421,
+              "z_lo": -0.5883089347067111,
+              "z_mean": 0.19033767670781257,
+              "z_hi": 0.9689842881223362
+            },
+            "6": {
+              "lo": 4.471222172736794,
+              "mean": 5.401354619573294,
+              "hi": 6.331487066409794,
+              "z_lo": -0.5215342871655381,
+              "z_mean": 0.22333035985568064,
+              "z_hi": 0.9681950068768993
+            },
+            "7": {
+              "lo": 4.749373901869458,
+              "mean": 6.019611781631358,
+              "hi": 7.2898496613932595,
+              "z_lo": -0.2987860213208111,
+              "z_mean": 0.7184403889176714,
+              "z_hi": 1.7356667991561538
+            },
+            "8": {
+              "lo": 4.762594859843428,
+              "mean": 5.97981458099851,
+              "hi": 7.197034302153592,
+              "z_lo": -0.28819847088317474,
+              "z_mean": 0.6865701666685275,
+              "z_hi": 1.6613388042202297
+            }
+          },
+          "as_UEnti_C": {
+            "2": {
+              "lo": 4.333623053381155,
+              "mean": 4.8936069330275425,
+              "hi": 5.45359081267393,
+              "z_lo": -1.1790410720298696,
+              "z_mean": -0.34996950988265085,
+              "z_hi": 0.4791020522645679
+            },
+            "3": {
+              "lo": 4.4131154332667695,
+              "mean": 4.759016347215631,
+              "hi": 5.104917261164493,
+              "z_lo": -1.0613504134841567,
+              "z_mean": -0.5492345803340594,
+              "z_hi": -0.03711874718396213
+            },
+            "4": {
+              "lo": 4.436737682928567,
+              "mean": 5.062386066186373,
+              "hi": 5.68803444944418,
+              "z_lo": -1.026377022034201,
+              "z_mean": -0.10008735314234161,
+              "z_hi": 0.8262023157495177
+            },
+            "5": {
+              "lo": 4.611835010922154,
+              "mean": 5.065824704882898,
+              "hi": 5.519814398843642,
+              "z_lo": -0.7671406037660238,
+              "z_mean": -0.09499635381288199,
+              "z_hi": 0.5771478961402599
+            },
+            "6": {
+              "lo": 4.619532231581824,
+              "mean": 5.193795715911273,
+              "hi": 5.768059200240721,
+              "z_lo": -0.7557446565103021,
+              "z_mean": 0.0944682537930558,
+              "z_hi": 0.9446811640964137
+            },
+            "7": {
+              "lo": 4.578371701993532,
+              "mean": 5.329978885281643,
+              "hi": 6.081586068569754,
+              "z_lo": -0.816683954595313,
+              "z_mean": 0.2960911880806437,
+              "z_hi": 1.4088663307566005
+            },
+            "8": {
+              "lo": 4.710243903760478,
+              "mean": 5.401753822134914,
+              "hi": 6.093263740509351,
+              "z_lo": -0.6214435266177181,
+              "z_mean": 0.40235595959073805,
+              "z_hi": 1.426155445799194
+            }
+          },
+          "ra_NNTo_C": {
+            "2": {
+              "lo": 1.5,
+              "mean": 2.594504133138978,
+              "hi": 4.389997255568596,
+              "z_lo": -2.3041234327441593,
+              "z_mean": -1.3330940856881706,
+              "z_hi": -0.3620647386321819
+            },
+            "3": {
+              "lo": 2.739516146575128,
+              "mean": 4.022058688781006,
+              "hi": 5.304601230986885,
+              "z_lo": -1.2546694351210679,
+              "z_mean": -0.5610513801298713,
+              "z_hi": 0.13256667486132534
+            },
+            "4": {
+              "lo": 3.9954227235404023,
+              "mean": 4.777907178560678,
+              "hi": 5.560391633580954,
+              "z_lo": -0.5754565057261144,
+              "z_mean": -0.15227729108694268,
+              "z_hi": 0.270901923552229
+            },
+            "5": {
+              "lo": 4.933925323346741,
+              "mean": 5.37353332405766,
+              "hi": 5.813141324768579,
+              "z_lo": -0.06790036122407972,
+              "z_mean": 0.16984617456508516,
+              "z_hi": 0.40759271035425004
+            },
+            "6": {
+              "lo": 5.475210588168767,
+              "mean": 5.895233606302387,
+              "hi": 6.315256624436008,
+              "z_lo": 0.2248347490947642,
+              "z_mean": 0.45198943543234077,
+              "z_hi": 0.6791441217699173
+            },
+            "7": {
+              "lo": 6.133797672994025,
+              "mean": 6.333814414187138,
+              "hi": 6.533831155380251,
+              "z_lo": 0.5810084258237581,
+              "z_mean": 0.6891804500853707,
+              "z_hi": 0.7973524743469832
+            },
+            "8": {
+              "lo": 6.217389221776687,
+              "mean": 6.417378646661016,
+              "hi": 6.617368071545346,
+              "z_lo": 0.6262159768969636,
+              "z_mean": 0.7343732280930877,
+              "z_hi": 0.8425304792892118
+            }
+          },
+          "BTopc10_S": {
+            "2": {
+              "lo": 2.3345975450460137,
+              "mean": 2.9454880930068295,
+              "hi": 3.5563786409676457,
+              "z_lo": -1.6119433956804816,
+              "z_mean": -1.2579413377462316,
+              "z_hi": -0.9039392798119816
+            },
+            "3": {
+              "lo": 2.687416622027506,
+              "mean": 3.308641838408719,
+              "hi": 3.9298670547899324,
+              "z_lo": -1.4074899469459594,
+              "z_mean": -1.0474991011656691,
+              "z_hi": -0.6875082553853789
+            },
+            "4": {
+              "lo": 3.072235181187502,
+              "mean": 4.097711277931669,
+              "hi": 5.123187374675835,
+              "z_lo": -1.184493270489493,
+              "z_mean": -0.5902450048687554,
+              "z_hi": 0.004003260751982207
+            },
+            "5": {
+              "lo": 4.184540663409276,
+              "mean": 5.130396229245812,
+              "hi": 6.076251795082348,
+              "z_lo": -0.5399286572826884,
+              "z_mean": 0.00818068559778957,
+              "z_hi": 0.5562900284782676
+            },
+            "6": {
+              "lo": 4.796415401733526,
+              "mean": 5.847013986606251,
+              "hi": 6.8976125714789776,
+              "z_lo": -0.18535627555603806,
+              "z_mean": 0.42345010121509374,
+              "z_hi": 1.0322564779862256
+            },
+            "7": {
+              "lo": 5.981290232641998,
+              "mean": 6.77476371206131,
+              "hi": 7.5682371914806215,
+              "z_lo": 0.5012612043447967,
+              "z_mean": 0.9610673767734185,
+              "z_hi": 1.4208735492020401
+            },
+            "8": {
+              "lo": 6.159887517526927,
+              "mean": 6.998740210534307,
+              "hi": 7.837592903541688,
+              "z_lo": 0.6047556954639977,
+              "z_mean": 1.0908584525283411,
+              "z_hi": 1.5769612095926846
+            }
+          }
+        }
+      }
+    },
+    "grade_default_features": {
+      "_description": "Default set of radar features shown when the user selects a given target grade. Lower grades show a smaller, more interpretable set; higher grades expose the full 11-axis radar. Users can add or remove features via the Features selector in the UI. The defaults reset whenever the target grade is changed.",
+      "bands": {
+        "2-3": {
+          "grades": [
+            2,
+            3
+          ],
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length"
+          ]
+        },
+        "4-5": {
+          "grades": [
+            4,
+            5
+          ],
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps",
+            "a_adp_ps"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length",
+            "Preposition use"
+          ]
+        },
+        "6-8": {
+          "grades": [
+            6,
+            7,
+            8
+          ],
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps",
+            "a_adp_ps",
+            "simp_ttr",
+            "as_UEnti_C",
+            "ra_NNTo_C",
+            "BTopc10_S"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length",
+            "Preposition use",
+            "Vocabulary diversity",
+            "Entity richness",
+            "Topic persistence",
+            "Topic breadth"
+          ]
+        }
+      },
+      "per_grade": {
+        "2": {
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length"
+          ]
+        },
+        "3": {
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length"
+          ]
+        },
+        "4": {
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps",
+            "a_adp_ps"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length",
+            "Preposition use"
+          ]
+        },
+        "5": {
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps",
+            "a_adp_ps"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length",
+            "Preposition use"
+          ]
+        },
+        "6": {
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps",
+            "a_adp_ps",
+            "simp_ttr",
+            "as_UEnti_C",
+            "ra_NNTo_C",
+            "BTopc10_S"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length",
+            "Preposition use",
+            "Vocabulary diversity",
+            "Entity richness",
+            "Topic persistence",
+            "Topic breadth"
+          ]
+        },
+        "7": {
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps",
+            "a_adp_ps",
+            "simp_ttr",
+            "as_UEnti_C",
+            "ra_NNTo_C",
+            "BTopc10_S"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length",
+            "Preposition use",
+            "Vocabulary diversity",
+            "Entity richness",
+            "Topic persistence",
+            "Topic breadth"
+          ]
+        },
+        "8": {
+          "feature_codes": [
+            "a_syll_pw",
+            "perc_more_freq_words_morpho_family_affix_per_cw",
+            "dale_chall_3000_coverage",
+            "word_difficulty",
+            "as_TreeH_C",
+            "a_word_ps",
+            "a_adp_ps",
+            "simp_ttr",
+            "as_UEnti_C",
+            "ra_NNTo_C",
+            "BTopc10_S"
+          ],
+          "feature_labels": [
+            "Word length",
+            "Morpho. familiarity",
+            "Easy-word coverage",
+            "Word difficulty",
+            "Sentence depth",
+            "Sentence length",
+            "Preposition use",
+            "Vocabulary diversity",
+            "Entity richness",
+            "Topic persistence",
+            "Topic breadth"
+          ]
+        }
+      }
+    },
+    "difficult_words_highlight": {
+      "_description": "Per-word Age-of-Acquisition (AoA) norms from Kuperman et al. (2012) and Brysbaert & Biemiller (2017), normalised to [0, 1] (0 ≈ acquired at age 3, 1 ≈ acquired at age 15+). Used for the 'Difficult Words' view mode in the D3 lexical panel: words with AoA norm ABOVE the threshold are highlighted so teachers can spot vocabulary that children acquire late and may find hard. AoA is preferred over concreteness for highlighting because function words ('a', 'the', 'because') are acquired early (AoA ≈ 0.05–0.20) and are never flagged at typical thresholds, whereas concreteness incorrectly flags all abstract words including function words. Indic-context loanwords are excluded — US/UK AoA norms do not reflect Indian learners' familiarity with culturally common items. Words absent from both tables fall back to a Zipf-frequency proxy (norm = 1 − Zipf/7). The radar's word_difficulty axis still uses 5.0 − concreteness (Brysbaert 2014) because that signal correlates r=+0.54 with NCERT grade.",
+      "sources": [
+        "Kuperman, V., Stadthagen-Gonzalez, H., & Brysbaert, M. (2012). Age-of-acquisition ratings for 30,000 English words. Behavior Research Methods, 44(4), 978–990.",
+        "Brysbaert, M., & Biemiller, A. (2017). Test-based age-of-acquisition norms for 44,000 English word families. Behavior Research Methods, 49(4), 1520–1523."
+      ],
+      "scale": {
+        "min": 0.0,
+        "max": 1.0,
+        "direction": "0=acquired earliest (easiest), 1=acquired latest (hardest)",
+        "clamp_years": "3y → 0.0, 15y → 1.0 (linear mapping)"
+      },
+      "highlight_rule": "word flagged as difficult if aoa_norm >= threshold",
+      "slider_direction": "moving right raises threshold → fewer (only hardest) words flagged",
+      "highlight_threshold": {
+        "_description": "Default threshold per teacher-selected target grade. Words with AoA norm >= threshold are highlighted in the D3 panel. The in-panel slider lets the teacher adjust this live. Stored in word.lexical.aoa_norm.",
+        "absolute_fallback": 0.45,
+        "per_grade": {
+          "2": 0.25,
+          "3": 0.3,
+          "4": 0.37,
+          "5": 0.45,
+          "6": 0.5,
+          "7": 0.56,
+          "8": 0.62
+        }
+      }
+    },
+    "readability_formulae": {
+      "_description": "Standard readability formulae from the textstat library. Calibrated on US/UK English — treat as reference only; may not accurately reflect NCERT grade placement for Indian L2 learners with shorter, syntactically simple sentences. ncert_bands gives the mean ± SD observed in the NCERT corpus for each grade, so you can check whether a score is typical for the target grade.",
+      "metrics": {
+        "Flesch Reading Ease": {
+          "range": "0–100",
+          "direction": "lower value = harder text",
+          "description": "Classic Flesch formula (1948): based on average sentence length and average syllables per word. Score 90–100 = very easy (5th grade); 0–30 = very difficult (college). Calibrated on US/UK English; tends to over-estimate difficulty for Indian L2 learners with shorter simple sentences."
+        },
+        "Flesch-Kincaid Grade": {
+          "range": "1–18+",
+          "direction": "higher value = harder text (US grade level)",
+          "description": "Kincaid et al. (1975) recalibration of Flesch for US grade levels. Output ≈ US school grade needed to understand the text."
+        },
+        "SMOG Index": {
+          "range": "3–18+",
+          "direction": "higher value = harder text (US grade level)",
+          "description": "Simple Measure of Gobbledygook (McLaughlin 1969): counts polysyllabic words in 30-sentence samples. Requires ≥30 sentences for reliability; may be unreliable on short passages."
+        },
+        "ARI": {
+          "range": "1–14+",
+          "direction": "higher value = harder text",
+          "description": "Automated Readability Index (Senter & Smith 1967): uses characters per word rather than syllable count, so less sensitive to phonetic ambiguity."
+        },
+        "Coleman-Liau": {
+          "range": "1–18+",
+          "direction": "higher value = harder text (US grade level)",
+          "description": "Coleman-Liau (1975): character-based formula, does not require syllable counting. Predicts US grade level. Robust for non-standard orthography."
+        },
+        "Dale-Chall": {
+          "range": "1–10+",
+          "direction": "higher value = harder text",
+          "description": "Dale-Chall (1995): penalises words not on the 3000 familiar-word list. Score 5–6 ≈ Grade 5–6; 9–10 ≈ college senior. Note: the textstat score is a composite readability index, while dale_chall_3000_coverage in the radar is the raw fraction of familiar words — they are related but not identical."
+        },
+        "Gunning Fog": {
+          "range": "6–18+",
+          "direction": "higher value = harder text (years of education)",
+          "description": "Gunning Fog Index (1952): estimates years of formal education needed to understand the text on first reading. Based on sentence length and proportion of polysyllabic words (≥3 syllables)."
+        },
+        "Linsear Write": {
+          "range": "1–20+",
+          "direction": "higher value = harder text",
+          "description": "Linsear Write (originally developed for the US Air Force): counts 'easy' words (≤2 syllables) and 'hard' words (≥3 syllables), then applies a simple formula."
+        }
+      },
+      "ncert_bands": {
+        "_description": "Mean and SD of each readability formula across NCERT stories, grouped by grade.",
+        "grades": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "data": {
+          "2": {
+            "Flesch Reading Ease": {
+              "mean": 91.82,
+              "sd": 8.79
+            },
+            "Flesch-Kincaid Grade": {
+              "mean": 2.28,
+              "sd": 1.27
+            },
+            "SMOG Index": {
+              "mean": 5.71,
+              "sd": 1.44
+            },
+            "ARI": {
+              "mean": 2.52,
+              "sd": 1.93
+            },
+            "Coleman-Liau": {
+              "mean": 3.54,
+              "sd": 2.34
+            },
+            "Gunning Fog": {
+              "mean": 3.85,
+              "sd": 1.18
+            },
+            "Linsear Write": {
+              "mean": 2.89,
+              "sd": 0.84
+            }
+          },
+          "3": {
+            "Flesch Reading Ease": {
+              "mean": 90.72,
+              "sd": 4.84
+            },
+            "Flesch-Kincaid Grade": {
+              "mean": 2.78,
+              "sd": 0.98
+            },
+            "SMOG Index": {
+              "mean": 6.35,
+              "sd": 0.51
+            },
+            "ARI": {
+              "mean": 3.34,
+              "sd": 1.5
+            },
+            "Coleman-Liau": {
+              "mean": 4.27,
+              "sd": 1.19
+            },
+            "Gunning Fog": {
+              "mean": 4.38,
+              "sd": 0.92
+            },
+            "Linsear Write": {
+              "mean": 3.64,
+              "sd": 1.04
+            }
+          },
+          "4": {
+            "Flesch Reading Ease": {
+              "mean": 84.96,
+              "sd": 7.03
+            },
+            "Flesch-Kincaid Grade": {
+              "mean": 3.9,
+              "sd": 1.33
+            },
+            "SMOG Index": {
+              "mean": 7.34,
+              "sd": 1.07
+            },
+            "ARI": {
+              "mean": 4.45,
+              "sd": 1.73
+            },
+            "Coleman-Liau": {
+              "mean": 5.5,
+              "sd": 1.79
+            },
+            "Gunning Fog": {
+              "mean": 5.51,
+              "sd": 1.28
+            },
+            "Linsear Write": {
+              "mean": 4.65,
+              "sd": 1.21
+            }
+          },
+          "5": {
+            "Flesch Reading Ease": {
+              "mean": 80.32,
+              "sd": 8.35
+            },
+            "Flesch-Kincaid Grade": {
+              "mean": 4.97,
+              "sd": 1.41
+            },
+            "SMOG Index": {
+              "mean": 7.78,
+              "sd": 1.32
+            },
+            "ARI": {
+              "mean": 5.46,
+              "sd": 1.55
+            },
+            "Coleman-Liau": {
+              "mean": 6.46,
+              "sd": 1.69
+            },
+            "Gunning Fog": {
+              "mean": 6.62,
+              "sd": 1.46
+            },
+            "Linsear Write": {
+              "mean": 5.08,
+              "sd": 1.49
+            }
+          },
+          "6": {
+            "Flesch Reading Ease": {
+              "mean": 80.86,
+              "sd": 9.21
+            },
+            "Flesch-Kincaid Grade": {
+              "mean": 5.14,
+              "sd": 1.73
+            },
+            "SMOG Index": {
+              "mean": 8.14,
+              "sd": 1.4
+            },
+            "ARI": {
+              "mean": 5.64,
+              "sd": 1.93
+            },
+            "Coleman-Liau": {
+              "mean": 6.26,
+              "sd": 1.78
+            },
+            "Gunning Fog": {
+              "mean": 7.06,
+              "sd": 1.7
+            },
+            "Linsear Write": {
+              "mean": 7.3,
+              "sd": 2.85
+            }
+          },
+          "7": {
+            "Flesch Reading Ease": {
+              "mean": 78.98,
+              "sd": 9.98
+            },
+            "Flesch-Kincaid Grade": {
+              "mean": 5.8,
+              "sd": 2.08
+            },
+            "SMOG Index": {
+              "mean": 8.37,
+              "sd": 1.75
+            },
+            "ARI": {
+              "mean": 6.5,
+              "sd": 2.15
+            },
+            "Coleman-Liau": {
+              "mean": 6.46,
+              "sd": 1.67
+            },
+            "Gunning Fog": {
+              "mean": 7.72,
+              "sd": 2.21
+            },
+            "Linsear Write": {
+              "mean": 6.89,
+              "sd": 2.59
+            }
+          },
+          "8": {
+            "Flesch Reading Ease": {
+              "mean": 75.38,
+              "sd": 14.12
+            },
+            "Flesch-Kincaid Grade": {
+              "mean": 6.25,
+              "sd": 2.54
+            },
+            "SMOG Index": {
+              "mean": 8.97,
+              "sd": 2.24
+            },
+            "ARI": {
+              "mean": 7.02,
+              "sd": 2.63
+            },
+            "Coleman-Liau": {
+              "mean": 7.21,
+              "sd": 2.37
+            },
+            "Gunning Fog": {
+              "mean": 8.28,
+              "sd": 2.77
+            },
+            "Linsear Write": {
+              "mean": 9.3,
+              "sd": 4.07
+            }
+          }
+        }
+      }
+    },
+    "connectives": {
+      "_description": "Discourse connectives taxonomy. Categorisation follows the Penn Discourse Treebank (PDTB) sense hierarchy and Halliday & Hasan (1976) taxonomy of cohesion. Used to label sentence.coherence.connectives[] entries. Matching is longest-first so multi-word forms shadow substrings (e.g. 'as a result' shadows 'as').",
+      "categories": {
+        "additive": [
+          "and",
+          "also",
+          "moreover",
+          "furthermore",
+          "in addition",
+          "additionally",
+          "besides",
+          "as well",
+          "too",
+          "not only"
+        ],
+        "contrastive": [
+          "but",
+          "however",
+          "yet",
+          "nevertheless",
+          "nonetheless",
+          "on the other hand",
+          "in contrast",
+          "conversely",
+          "though",
+          "although",
+          "even though",
+          "whereas",
+          "while",
+          "still",
+          "instead",
+          "rather"
+        ],
+        "causal": [
+          "because",
+          "since",
+          "so",
+          "therefore",
+          "thus",
+          "hence",
+          "consequently",
+          "as a result",
+          "for this reason",
+          "due to",
+          "owing to",
+          "accordingly"
+        ],
+        "temporal": [
+          "then",
+          "after",
+          "before",
+          "afterwards",
+          "meanwhile",
+          "subsequently",
+          "later",
+          "earlier",
+          "previously",
+          "finally",
+          "first",
+          "second",
+          "next",
+          "eventually",
+          "at last",
+          "in the meantime",
+          "as soon as",
+          "until",
+          "when",
+          "while"
+        ],
+        "conditional": [
+          "if",
+          "unless",
+          "provided that",
+          "as long as",
+          "in case"
+        ],
+        "purposive": [
+          "so that",
+          "in order to",
+          "in order that"
+        ],
+        "exemplifying": [
+          "for example",
+          "for instance",
+          "such as",
+          "namely",
+          "in particular",
+          "specifically"
+        ],
+        "summative": [
+          "in conclusion",
+          "to sum up",
+          "in summary",
+          "overall",
+          "in short",
+          "all in all"
+        ]
+      }
+    },
+    "feature_normalization": {
+      "_description": "Five raw count features are normalized to per-100-words before being passed to the classifier and FeatureScorer. This prevents length confounding: a 1000-word story naturally produces more unique words than a 100-word snippet regardless of vocabulary richness. Normalization was applied identically to the NCERT training data and to all inference inputs.",
+      "formula": "normalized = (raw_count / t_word) * 100.0",
+      "denominator": "t_word (LFTK total word count, including stop words)",
+      "unit_after_normalization": "per 100 words",
+      "normalized_features": {
+        "t_uword": {
+          "raw_description": "Total unique word count",
+          "ncert_mean_normalized": 41.7,
+          "ncert_std_normalized": 10.6
+        },
+        "t_stopword": {
+          "raw_description": "Total stop word count",
+          "ncert_mean_normalized": 54.95,
+          "ncert_std_normalized": 5.75
+        },
+        "t_syll3": {
+          "raw_description": "Total count of words with 3+ syllables",
+          "ncert_mean_normalized": 1.26,
+          "ncert_std_normalized": 1.35
+        },
+        "to_TreeH_C": {
+          "raw_description": "Total summed parse-tree height across all sentences",
+          "ncert_mean_normalized": 96.67,
+          "ncert_std_normalized": 3.41
+        },
+        "to_FTree_C": {
+          "raw_description": "Total flat-tree count (number of parse-tree nodes)",
+          "ncert_mean_normalized": 82.01,
+          "ncert_std_normalized": 13.2
+        }
+      }
+    },
+    "word_attributes": {
+      "_description": "Documentation of all keys present in each word object under sentences[].words[].",
+      "top_level": {
+        "word_index": "Global word index (0-based, across the whole text)",
+        "sent_word_index": "Word position within its sentence (0-based)",
+        "text": "Surface form as it appears in the original text",
+        "lemma": "Base / dictionary form (spaCy lemmatization)",
+        "pos": "Universal POS tag (NOUN, VERB, ADJ, ADV, PROPN, DET, ADP, …)",
+        "tag": "Fine-grained Penn Treebank tag (NN, VBZ, JJ, …)",
+        "dep_relation": "Syntactic dependency relation to the head token (nsubj, dobj, amod, …)",
+        "head_text": "Surface form of the syntactic head of this word",
+        "is_content_word": "True if POS in {NOUN, VERB, ADJ, ADV, PROPN}"
+      },
+      "surface": {
+        "syllable_count": "Number of syllables (via espeak-ng phonemizer)",
+        "n_phonemes": "Number of phonemes",
+        "n_chars": "Character length (excluding punctuation)",
+        "ppc": "Phoneme-per-character ratio (higher = more phonemically transparent)",
+        "spc": "Syllable-per-character ratio",
+        "orthographic_depth": "Tier label: 'shallow' (ppc≥0.5), 'medium', or 'deep' (ppc<0.3)",
+        "is_polysyllabic": "True if syllable_count ≥ 3",
+        "syllable_chunks": "List of syllable strings, e.g. ['cat', 'a', 'log'] for 'catalog'"
+      },
+      "morphology": {
+        "morpheme_count": "Number of morphemes (root + affixes)",
+        "morphemes": "List of {text, role} where role is 'root', 'prefix', or 'suffix'",
+        "is_compound": "True if the word contains two root morphemes"
+      },
+      "lexical": {
+        "cefr_level": "CEFR vocabulary band: A1, A2, B1, B2, C1, C2, or null",
+        "oxford_band": "'3000' (in Oxford 3000), '5000' (Oxford 5000 only), 'off_list', or null for named entities",
+        "aoa_norm": "Normalised Age-of-Acquisition score [0, 1] (Kuperman 2012 + Brysbaert & Biemiller 2017, clamped 3y→0, 15y→1). Higher = acquired later = harder. Null for named entities, Indic-context words, and words absent from both tables without a Zipf fallback. Used by the D3 'Difficult Words' view: words with aoa_norm >= threshold are highlighted. See schema.difficult_words_highlight for threshold details.",
+        "aoa_source": "Data source for aoa_norm: 'Kuperman 2012', 'Brysbaert & Biemiller 2017', 'Zipf ≈ X.X (frequency-based proxy)', or null",
+        "word_difficulty": "Per-word difficulty score = 5.0 - concreteness (Brysbaert 2014). Range 0–4; higher = more abstract = harder. Null if the word has no concreteness rating. Indic-context words are excluded from the story-level mean (see schema.radar.features.word_difficulty).",
+        "concreteness": "Raw Brysbaert 2014 concreteness rating (1=abstract, 5=concrete), or null",
+        "dale_chall_easy": "True if the word (or its lemma) is in the Dale-Chall 3000 familiar-word list",
+        "warriner_valence": "Warriner et al. (2013) valence score (1=negative, 5=neutral, 9=positive), or null",
+        "zipf_frequency": "Zipf-scale word frequency in English (wordfreq library). 1=rare, 7=very common",
+        "is_indic_word": "True if the word is flagged as Indian-context by the Bhasha-Wiki-Indic lexicon"
+      },
+      "syntactic": {
+        "clause_depth": "Depth of this word in the parse tree (0 = root)",
+        "dep_relation": "Dependency relation label (mirrors top-level dep_relation)",
+        "head_text": "Surface form of the syntactic head (mirrors top-level head_text)"
+      },
+      "ner": {
+        "_description": "null if the word is not part of a named entity; otherwise an object with:",
+        "label": "spaCy NER label: PERSON, GPE, LOC, ORG, NORP, FAC, EVENT, WORK_OF_ART, PRODUCT, LANGUAGE, LAW",
+        "entity_text": "Full entity span as it appears in the text (may span multiple words)"
+      },
+      "synonyms": {
+        "_description": "WordNet synonyms for content words (NOUN/VERB/ADJ/ADV/PROPN). Empty list for function words.",
+        "word": "Candidate synonym (lowercase, single or multi-word)",
+        "pos": "POS tag of the candidate (noun, verb, adj, adv)",
+        "definition": "WordNet synset definition for context"
+      }
+    },
+    "sentence_attributes": {
+      "_description": "Documentation of all keys present in each sentence object under sentences[].",
+      "top_level": {
+        "index": "Sentence index (0-based)",
+        "text": "Raw sentence string",
+        "char_start": "Character offset of the sentence start in the original text",
+        "char_end": "Character offset of the sentence end in the original text"
+      },
+      "surface": {
+        "word_count": "Number of tokens (excluding punctuation) in the sentence",
+        "avg_syllables_per_word": "Mean syllable count per word in this sentence",
+        "polysyllabic_word_count": "Number of words with 3+ syllables in this sentence"
+      },
+      "syntactic": {
+        "word_count": "Same as surface.word_count",
+        "tree_height": "Maximum parse-tree depth (root-to-leaf) for this sentence",
+        "clause_count": "Estimated number of clauses (verbal predicates)",
+        "is_long_outlier": "True if this sentence is unusually long compared to others in the text"
+      },
+      "coherence": {
+        "_description": "Sentence-to-sentence coherence signals. Index i refers to similarity between sentence i-1 and sentence i.",
+        "cosine_sim_to_prev": "SBERT (all-MiniLM-L6-v2) cosine similarity to the preceding sentence. null for the first sentence.",
+        "cosine_sim_to_next": "SBERT cosine similarity to the following sentence. null for the last sentence.",
+        "content_word_overlap_to_prev": "Jaccard overlap of content-word lemma sets between this and the preceding sentence. null for the first sentence.",
+        "content_word_overlap_to_next": "Jaccard overlap to the following sentence. null for the last sentence.",
+        "connectives": "List of discourse connectives found in this sentence — see schema.connectives for taxonomy."
+      }
+    },
+    "story_attributes": {
+      "_description": "Documentation of all keys under story{}.",
+      "grade": {
+        "predicted": "Predicted grade as an integer (2–8), from the RF classifier or radar mean",
+        "classifier_output": {
+          "grade": "Predicted grade (int)",
+          "confidence": "Probability of the predicted class (0–1)",
+          "probabilities": "dict mapping grade string to probability, e.g. {'2': 0.05, '3': 0.12, …}"
+        }
+      },
+      "radar": {
+        "_description": "11-feature radar payload. Each key is a feature code from schema.radar.features.",
+        "label": "Human-readable axis label",
+        "heading": "Axis group: Surface / Morphology / Lexical / Syntactic / Cohesion / Coherence",
+        "raw_value": "Raw feature value as extracted (units depend on feature — see schema.radar.features[code].unit)",
+        "z_score": "Sign-corrected z-score relative to full NCERT corpus distribution (clamped to ±3)",
+        "grade_continuous": "Continuous grade-equivalent value from the linear regression fit (clamped to [1.5, 8.5])",
+        "ncert_band": {
+          "lo": "Lower bound (mean - 1 SD) of the NCERT target-grade band in grade-equivalent space",
+          "mean": "Mean of the NCERT target-grade band",
+          "hi": "Upper bound (mean + 1 SD) of the NCERT target-grade band",
+          "z_lo": "Corresponding lower bound in sign-corrected z-space",
+          "z_mean": "Mean in sign-corrected z-space",
+          "z_hi": "Upper bound in sign-corrected z-space"
+        }
+      },
+      "readability": "Standard readability formula scores — see schema.readability_formulae for descriptions.",
+      "raw_features": "Full extracted feature dict (all ~64 features fed to the classifier). Keys match the NCERT Excel columns."
+    }
+  },
+  "story": {
+    "grade": {
+      "predicted": 2,
+      "classifier_output": {
+        "grade": 2,
+        "confidence": 0.6752655856265886,
+        "grade_probs": {
+          "2": 0.6752655856265886,
+          "3": 0.06943792908553277,
+          "4": 0.14128807596287188,
+          "5": 0.06836177442327977,
+          "6": 0.012646634901727218,
+          "7": 0.01,
+          "8": 0.023
+        },
+        "top_features": [
+          {
+            "feature": "inflectional_MCI_10",
+            "contribution": 0.22142924258549385,
+            "z": 13.44583964474842,
+            "raw_value": 5.0,
+            "importance": 0.01646823466855624
+          },
+          {
+            "feature": "ra_NNTo_C",
+            "contribution": 0.15159369898703334,
+            "z": -3.246685828406541,
+            "raw_value": 0.9555555555555556,
+            "importance": 0.046691828836864964
+          },
+          {
+            "feature": "ra_NOTo_C",
+            "contribution": 0.15018640273587797,
+            "z": 10.329617979075627,
+            "raw_value": 0.022222222222222223,
+            "importance": 0.014539395652395442
+          },
+          {
+            "feature": "simp_cconj_var",
+            "contribution": 0.09530302705455808,
+            "z": 6.041861605513782,
+            "raw_value": 1.0,
+            "importance": 0.015773785180313443
+          },
+          {
+            "feature": "simp_adp_var",
+            "contribution": 0.07997276744172713,
+            "z": 3.689803663227962,
+            "raw_value": 1.0,
+            "importance": 0.021673989930338006
+          },
+          {
+            "feature": "corr_adv_var",
+            "contribution": 0.06785747807711187,
+            "z": -2.736148261129161,
+            "raw_value": 0.0,
+            "importance": 0.024800365916249095
+          },
+          {
+            "feature": "root_adj_var",
+            "contribution": 0.06393127184991901,
+            "z": -1.603269124674101,
+            "raw_value": 1.414,
+            "importance": 0.03987557102299616
+          },
+          {
+            "feature": "rt_fast",
+            "contribution": 0.057647898638465464,
+            "z": -1.2004135014751516,
+            "raw_value": 0.11302702702702704,
+            "importance": 0.048023367420995944
+          }
+        ],
+        "source": "local-rf",
+        "cv_accuracy": 0.48255813953488375,
+        "cv_near1": 0.9302325581395349
+      }
+    },
+    "radar": {
+      "a_syll_pw": {
+        "label": "Word length",
+        "heading": "Surface",
+        "raw_value": 1.3233,
+        "z_score": 0.767,
+        "grade_continuous": 5.53,
+        "ncert_band": {
+          "lo": 4.7670159076487675,
+          "mean": 5.268442850216647,
+          "hi": 5.769869792784527,
+          "z_lo": -0.6582201327039379,
+          "z_mean": 0.2761731020915063,
+          "z_hi": 1.2105663368869506
+        }
+      },
+      "perc_more_freq_words_morpho_family_affix_per_cw": {
+        "label": "Morpho. familiarity",
+        "heading": "Morphology",
+        "raw_value": 0.2044,
+        "z_score": -1.048,
+        "grade_continuous": 3.94,
+        "ncert_band": {
+          "lo": 4.551201286198155,
+          "mean": 5.244760021954015,
+          "hi": 5.938318757709875,
+          "z_lo": -0.5033331283486238,
+          "z_mean": 0.1107525466974772,
+          "z_hi": 0.7248382217435783
+        }
+      },
+      "dale_chall_3000_coverage": {
+        "label": "Easy-word coverage",
+        "heading": "Lexical",
+        "raw_value": 0.7647,
+        "z_score": 0.296,
+        "grade_continuous": 5.22,
+        "ncert_band": {
+          "lo": 4.83006188544677,
+          "mean": 5.164079671007552,
+          "hi": 5.498097456568335,
+          "z_lo": -0.8254014605498317,
+          "z_mean": 0.13284105221210443,
+          "z_hi": 1.0910835649740405
+        }
+      },
+      "word_difficulty": {
+        "label": "Word difficulty",
+        "heading": "Lexical",
+        "raw_value": 0.995,
+        "z_score": -2.396,
+        "grade_continuous": 2.45,
+        "ncert_band": {
+          "lo": 4.208720590711437,
+          "mean": 5.1035180863594976,
+          "hi": 5.998315582007558,
+          "z_lo": -0.814459350476498,
+          "z_mean": -0.009065910526378774,
+          "z_hi": 0.7963275294237405
+        }
+      },
+      "simp_ttr": {
+        "label": "Vocabulary diversity",
+        "heading": "Lexical",
+        "raw_value": 0.9707,
+        "z_score": -3.0,
+        "grade_continuous": 1.56,
+        "ncert_band": {
+          "lo": 4.138450887688537,
+          "mean": 4.829147183352848,
+          "hi": 5.51984347901716,
+          "z_lo": -0.8135384376658166,
+          "z_mean": -0.22812695940143884,
+          "z_hi": 0.35728451886293894
+        }
+      },
+      "as_TreeH_C": {
+        "label": "Sentence depth",
+        "heading": "Syntactic",
+        "raw_value": 6.75,
+        "z_score": -1.095,
+        "grade_continuous": 3.6,
+        "ncert_band": {
+          "lo": 4.428767730198821,
+          "mean": 5.364533963177574,
+          "hi": 6.300300196156327,
+          "z_lo": -0.49600510419225197,
+          "z_mean": 0.17858034440091194,
+          "z_hi": 0.8531657929940759
+        }
+      },
+      "a_word_ps": {
+        "label": "Sentence length",
+        "heading": "Syntactic",
+        "raw_value": 11.333,
+        "z_score": -0.022,
+        "grade_continuous": 5.09,
+        "ncert_band": {
+          "lo": 4.226237813404746,
+          "mean": 5.23704476178372,
+          "hi": 6.247851710162693,
+          "z_lo": -0.6521857618968518,
+          "z_mean": 0.08206990476429897,
+          "z_hi": 0.8163255714254498
+        }
+      },
+      "a_adp_ps": {
+        "label": "Preposition use",
+        "heading": "Syntactic",
+        "raw_value": 2.0,
+        "z_score": 1.412,
+        "grade_continuous": 6.89,
+        "ncert_band": {
+          "lo": 4.3878388808159094,
+          "mean": 5.360155771934665,
+          "hi": 6.332472663053421,
+          "z_lo": -0.5883089347067111,
+          "z_mean": 0.19033767670781257,
+          "z_hi": 0.9689842881223362
+        }
+      },
+      "as_UEnti_C": {
+        "label": "Entity richness",
+        "heading": "Cohesion",
+        "raw_value": 0.25,
+        "z_score": 0.201,
+        "grade_continuous": 5.27,
+        "ncert_band": {
+          "lo": 4.611835010922154,
+          "mean": 5.065824704882898,
+          "hi": 5.519814398843642,
+          "z_lo": -0.7671406037660238,
+          "z_mean": -0.09499635381288199,
+          "z_hi": 0.5771478961402599
+        }
+      },
+      "ra_NNTo_C": {
+        "label": "Topic persistence",
+        "heading": "Cohesion",
+        "raw_value": 0.9556,
+        "z_score": -3.0,
+        "grade_continuous": 1.5,
+        "ncert_band": {
+          "lo": 4.933925323346741,
+          "mean": 5.37353332405766,
+          "hi": 5.813141324768579,
+          "z_lo": -0.06790036122407972,
+          "z_mean": 0.16984617456508516,
+          "z_hi": 0.40759271035425004
+        }
+      },
+      "BTopc10_S": {
+        "label": "Topic breadth",
+        "heading": "Cohesion",
+        "raw_value": 12.0,
+        "z_score": -1.689,
+        "grade_continuous": 2.2,
+        "ncert_band": {
+          "lo": 4.184540663409276,
+          "mean": 5.130396229245812,
+          "hi": 6.076251795082348,
+          "z_lo": -0.5399286572826884,
+          "z_mean": 0.00818068559778957,
+          "z_hi": 0.5562900284782676
+        }
+      }
+    },
+    "readability": {
+      "Flesch Reading Ease": 90.83,
+      "Flesch-Kincaid Grade": 3.41,
+      "SMOG Index": 6.43,
+      "ARI": 5.43,
+      "Coleman-Liau": 7.18,
+      "Dale-Chall": 7.91,
+      "Gunning Fog": 4.53,
+      "Linsear Write": 5.0
+    },
+    "raw_features": {
+      "t_word": 34.0,
+      "t_stopword": 50.0,
+      "t_punct": 3.0,
+      "t_syll": 45.0,
+      "t_syll2": 1.0,
+      "t_syll3": 0.0,
+      "t_uword": 97.058824,
+      "t_sent": 3.0,
+      "t_char": 153.0,
+      "a_word_ps": 11.333027,
+      "a_char_ps": 51.0,
+      "a_char_pw": 4.499853,
+      "a_syll_ps": 15.0,
+      "a_syll_pw": 1.323294,
+      "a_stopword_ps": 5.667,
+      "a_stopword_pw": 0.4995,
+      "t_kup": 137.0,
+      "t_bry": 120.571,
+      "t_subtlex_us_zipf": 189.905,
+      "a_kup_pw": 4.04875,
+      "a_bry_pw": 4.3,
+      "a_kup_ps": 45.667,
+      "a_bry_ps": 4.335,
+      "a_subtlex_us_zipf_pw": 5.585912,
+      "a_subtlex_us_zipf_ps": 63.302,
+      "t_n_ent": 1.0,
+      "t_n_ent_person": 0.0,
+      "t_n_ent_norp": 0.0,
+      "t_n_ent_fac": 0.0,
+      "t_n_ent_org": 0.0,
+      "t_n_ent_gpe": 0.0,
+      "t_n_ent_loc": 0.0,
+      "t_n_ent_product": 0.0,
+      "t_n_ent_event": 0.0,
+      "t_n_ent_art": 0.0,
+      "t_n_ent_law": 0.0,
+      "t_n_ent_language": 0.0,
+      "t_n_ent_date": 0.0,
+      "t_n_ent_time": 1.0,
+      "t_n_ent_percent": 0.0,
+      "t_n_ent_money": 0.0,
+      "t_n_ent_quantity": 0.0,
+      "t_n_ent_ordinal": 0.0,
+      "t_n_ent_cardinal": 0.0,
+      "a_n_ent_pw": 0.029382,
+      "a_n_ent_person_pw": 0.0,
+      "a_n_ent_norp_pw": 0.0,
+      "a_n_ent_fac_pw": 0.0,
+      "a_n_ent_org_pw": 0.0,
+      "a_n_ent_gpe_pw": 0.0,
+      "a_n_ent_loc_pw": 0.0,
+      "a_n_ent_product_pw": 0.0,
+      "a_n_ent_event_pw": 0.0,
+      "a_n_ent_art_pw": 0.0,
+      "a_n_ent_law_pw": 0.0,
+      "a_n_ent_language_pw": 0.0,
+      "a_n_ent_date_pw": 0.0,
+      "a_n_ent_time_pw": 0.029382,
+      "a_n_ent_percent_pw": 0.0,
+      "a_n_ent_money_pw": 0.0,
+      "a_n_ent_quantity_pw": 0.0,
+      "a_n_ent_ordinal_pw": 0.0,
+      "a_n_ent_cardinal_pw": 0.0,
+      "a_n_ent_ps": 0.333,
+      "a_n_ent_person_ps": 0.0,
+      "a_n_ent_norp_ps": 0.0,
+      "a_n_ent_fac_ps": 0.0,
+      "a_n_ent_org_ps": 0.0,
+      "a_n_ent_gpe_ps": 0.0,
+      "a_n_ent_loc_ps": 0.0,
+      "a_n_ent_product_ps": 0.0,
+      "a_n_ent_event_ps": 0.0,
+      "a_n_ent_art_ps": 0.0,
+      "a_n_ent_law_ps": 0.0,
+      "a_n_ent_language_ps": 0.0,
+      "a_n_ent_date_ps": 0.0,
+      "a_n_ent_time_ps": 0.333,
+      "a_n_ent_percent_ps": 0.0,
+      "a_n_ent_money_ps": 0.0,
+      "a_n_ent_quantity_ps": 0.0,
+      "a_n_ent_ordinal_ps": 0.0,
+      "a_n_ent_cardinal_ps": 0.0,
+      "simp_adj_var": 1.0,
+      "simp_adp_var": 1.0,
+      "simp_adv_var": 0.0,
+      "simp_aux_var": 0.0,
+      "simp_cconj_var": 1.0,
+      "simp_det_var": 0.75,
+      "simp_intj_var": 0.0,
+      "simp_noun_var": 1.0,
+      "simp_num_var": 0.0,
+      "simp_part_var": 0.0,
+      "simp_pron_var": 0.8,
+      "simp_propn_var": 0.0,
+      "simp_punct_var": 0.333,
+      "simp_sconj_var": 1.0,
+      "simp_sym_var": 0.0,
+      "simp_verb_var": 1.0,
+      "simp_space_var": 0.0,
+      "root_adj_var": 1.414,
+      "root_adp_var": 2.449,
+      "root_adv_var": 0.0,
+      "root_aux_var": 0.0,
+      "root_cconj_var": 1.0,
+      "root_det_var": 1.5,
+      "root_intj_var": 0.0,
+      "root_noun_var": 3.162,
+      "root_num_var": 0.0,
+      "root_part_var": 0.0,
+      "root_pron_var": 1.789,
+      "root_propn_var": 0.0,
+      "root_punct_var": 0.577,
+      "root_sconj_var": 1.0,
+      "root_sym_var": 0.0,
+      "root_verb_var": 2.236,
+      "root_space_var": 0.0,
+      "corr_adj_var": 1.0,
+      "corr_adp_var": 1.732,
+      "corr_adv_var": 0.0,
+      "corr_aux_var": 0.0,
+      "corr_cconj_var": 0.707,
+      "corr_det_var": 1.061,
+      "corr_intj_var": 0.0,
+      "corr_noun_var": 2.236,
+      "corr_num_var": 0.0,
+      "corr_part_var": 0.0,
+      "corr_pron_var": 1.265,
+      "corr_propn_var": 0.0,
+      "corr_punct_var": 0.408,
+      "corr_sconj_var": 0.707,
+      "corr_sym_var": 0.0,
+      "corr_verb_var": 1.581,
+      "corr_space_var": 0.0,
+      "simp_ttr": 0.970706,
+      "root_ttr": 5.65928,
+      "corr_ttr": 4.001658,
+      "bilog_ttr": 0.968,
+      "uber_ttr": 106.857,
+      "simp_ttr_no_lem": 0.892,
+      "root_ttr_no_lem": 5.425,
+      "corr_ttr_no_lem": 3.836,
+      "bilog_ttr_no_lem": 0.968,
+      "uber_ttr_no_lem": 106.857,
+      "n_adj": 2.0,
+      "n_adp": 6.0,
+      "n_adv": 0.0,
+      "n_aux": 0.0,
+      "n_cconj": 1.0,
+      "n_det": 4.0,
+      "n_intj": 0.0,
+      "n_noun": 10.0,
+      "n_num": 0.0,
+      "n_part": 0.0,
+      "n_pron": 5.0,
+      "n_propn": 0.0,
+      "n_punct": 3.0,
+      "n_sconj": 1.0,
+      "n_sym": 0.0,
+      "n_verb": 5.0,
+      "n_space": 0.0,
+      "n_uadj": 2.0,
+      "n_uadp": 6.0,
+      "n_uadv": 0.0,
+      "n_uaux": 0.0,
+      "n_ucconj": 1.0,
+      "n_udet": 3.0,
+      "n_uintj": 0.0,
+      "n_unoun": 10.0,
+      "n_unum": 0.0,
+      "n_upart": 0.0,
+      "n_upron": 4.0,
+      "n_upropn": 0.0,
+      "n_upunct": 1.0,
+      "n_usconj": 1.0,
+      "n_usym": 0.0,
+      "n_uverb": 5.0,
+      "n_uspace": 0.0,
+      "a_adj_pw": 0.058765,
+      "a_adp_pw": 0.176294,
+      "a_adv_pw": 0.0,
+      "a_aux_pw": 0.0,
+      "a_cconj_pw": 0.029382,
+      "a_det_pw": 0.117529,
+      "a_intj_pw": 0.0,
+      "a_noun_pw": 0.293824,
+      "a_num_pw": 0.0,
+      "a_part_pw": 0.0,
+      "a_pron_pw": 0.146912,
+      "a_propn_pw": 0.0,
+      "a_punct_pw": 0.088147,
+      "a_sconj_pw": 0.029382,
+      "a_sym_pw": 0.0,
+      "a_verb_pw": 0.146912,
+      "a_space_pw": 0.0,
+      "a_adj_ps": 0.667,
+      "a_adp_ps": 2.0,
+      "a_adv_ps": 0.0,
+      "a_aux_ps": 0.0,
+      "a_cconj_ps": 0.333,
+      "a_det_ps": 1.333,
+      "a_intj_ps": 0.0,
+      "a_noun_ps": 3.333,
+      "a_num_ps": 0.0,
+      "a_part_ps": 0.0,
+      "a_pron_ps": 1.667,
+      "a_propn_ps": 0.0,
+      "a_punct_ps": 1.0,
+      "a_sconj_ps": 0.333,
+      "a_sym_ps": 0.0,
+      "a_verb_ps": 1.667,
+      "a_space_ps": 0.0,
+      "fkre": 91.425,
+      "fkgl": 3.571,
+      "fogi": 6.014,
+      "smog": 0.0,
+      "cole": 6.115,
+      "auto": 4.213,
+      "rt_fast": 0.113027,
+      "rt_average": 0.141514,
+      "rt_slow": 0.193892,
+      "WRich05_S": 1.559499,
+      "WRich10_S": 5.928114,
+      "WRich15_S": 14.348009,
+      "WRich20_S": 21.149182,
+      "WClar05_S": 0.381748,
+      "WClar10_S": 0.453778,
+      "WClar15_S": 0.44396,
+      "WClar20_S": 0.438631,
+      "WNois05_S": 2.149771,
+      "WNois10_S": 4.727858,
+      "WNois15_S": 4.182291,
+      "WNois20_S": 4.217741,
+      "WTopc05_S": 4.0,
+      "WTopc10_S": 11.0,
+      "WTopc15_S": 16.0,
+      "WTopc20_S": 20.0,
+      "BRich05_S": 1.380653,
+      "BRich10_S": 6.041876,
+      "BRich15_S": 22.232527,
+      "BRich20_S": 28.639353,
+      "BClar05_S": 0.611316,
+      "BClar10_S": 0.705184,
+      "BClar15_S": 0.715419,
+      "BClar20_S": 0.731817,
+      "BNois05_S": 2.448777,
+      "BNois10_S": 9.101987,
+      "BNois15_S": 10.247678,
+      "BNois20_S": 12.106102,
+      "BTopc05_S": 4.0,
+      "BTopc10_S": 12.0,
+      "BTopc15_S": 21.0,
+      "BTopc20_S": 28.0,
+      "to_EntiM_C": 1.0,
+      "as_EntiM_C": 0.25,
+      "at_EntiM_C": 0.033333,
+      "to_UEnti_C": 1.0,
+      "as_UEnti_C": 0.25,
+      "at_UEnti_C": 0.033333,
+      "ra_SSTo_C": 0.0,
+      "ra_SOTo_C": 0.0,
+      "ra_SXTo_C": 0.0,
+      "ra_SNTo_C": 0.022222,
+      "ra_OSTo_C": 0.0,
+      "ra_OOTo_C": 0.0,
+      "ra_OXTo_C": 0.0,
+      "ra_ONTo_C": 0.0,
+      "ra_XSTo_C": 0.0,
+      "ra_XOTo_C": 0.0,
+      "ra_XXTo_C": 0.0,
+      "ra_XNTo_C": 0.0,
+      "ra_NSTo_C": 0.0,
+      "ra_NOTo_C": 0.022222,
+      "ra_NXTo_C": 0.0,
+      "ra_NNTo_C": 0.955556,
+      "LoCohPA_S": 0.0,
+      "LoCohPW_S": 0.0,
+      "LoCohPU_S": 0.0,
+      "LoCoDPA_S": 0.0,
+      "LoCoDPW_S": 0.0,
+      "LoCoDPU_S": 0.0,
+      "to_NoPhr_C": 15.0,
+      "as_NoPhr_C": 3.75,
+      "at_NoPhr_C": 0.5,
+      "ra_NoVeP_C": 3.0,
+      "ra_NoSuP_C": 15.0,
+      "ra_NoPrP_C": 2.5,
+      "ra_NoAjP_C": 0.0,
+      "ra_NoAvP_C": 15.0,
+      "to_VePhr_C": 5.0,
+      "as_VePhr_C": 1.25,
+      "at_VePhr_C": 0.166667,
+      "ra_VeNoP_C": 0.333333,
+      "ra_VeSuP_C": 5.0,
+      "ra_VePrP_C": 0.833333,
+      "ra_VeAjP_C": 0.0,
+      "ra_VeAvP_C": 5.0,
+      "to_SuPhr_C": 1.0,
+      "as_SuPhr_C": 0.25,
+      "at_SuPhr_C": 0.033333,
+      "ra_SuNoP_C": 0.066667,
+      "ra_SuVeP_C": 0.2,
+      "ra_SuPrP_C": 0.166667,
+      "ra_SuAjP_C": 0.0,
+      "ra_SuAvP_C": 1.0,
+      "to_PrPhr_C": 6.0,
+      "as_PrPhr_C": 1.5,
+      "at_PrPhr_C": 0.2,
+      "ra_PrNoP_C": 0.4,
+      "ra_PrVeP_C": 1.2,
+      "ra_PrSuP_C": 6.0,
+      "ra_PrAjP_C": 0.0,
+      "ra_PrAvP_C": 6.0,
+      "to_AjPhr_C": 0.0,
+      "as_AjPhr_C": 0.0,
+      "at_AjPhr_C": 0.0,
+      "ra_AjNoP_C": 0.0,
+      "ra_AjVeP_C": 0.0,
+      "ra_AjSuP_C": 0.0,
+      "ra_AjPrP_C": 0.0,
+      "ra_AjAvP_C": 0.0,
+      "to_AvPhr_C": 1.0,
+      "as_AvPhr_C": 0.25,
+      "at_AvPhr_C": 0.033333,
+      "ra_AvNoP_C": 0.066667,
+      "ra_AvVeP_C": 0.2,
+      "ra_AvSuP_C": 1.0,
+      "ra_AvPrP_C": 0.166667,
+      "ra_AvAjP_C": 0.0,
+      "to_TreeH_C": 79.411765,
+      "as_TreeH_C": 6.75,
+      "at_TreeH_C": 0.9,
+      "to_FTree_C": 100.0,
+      "as_FTree_C": 8.5,
+      "at_FTree_C": 1.133333,
+      "to_NoTag_C": 10.0,
+      "as_NoTag_C": 2.5,
+      "at_NoTag_C": 0.333333,
+      "ra_NoAjT_C": 5.0,
+      "ra_NoVeT_C": 2.0,
+      "ra_NoAvT_C": 0.0,
+      "ra_NoSuT_C": 10.0,
+      "ra_NoCoT_C": 10.0,
+      "to_VeTag_C": 5.0,
+      "as_VeTag_C": 1.25,
+      "at_VeTag_C": 0.166667,
+      "ra_VeAjT_C": 2.5,
+      "ra_VeNoT_C": 0.5,
+      "ra_VeAvT_C": 0.0,
+      "ra_VeSuT_C": 5.0,
+      "ra_VeCoT_C": 5.0,
+      "to_AjTag_C": 2.0,
+      "as_AjTag_C": 0.5,
+      "at_AjTag_C": 0.066667,
+      "ra_AjNoT_C": 0.2,
+      "ra_AjVeT_C": 0.4,
+      "ra_AjAvT_C": 0.0,
+      "ra_AjSuT_C": 2.0,
+      "ra_AjCoT_C": 2.0,
+      "to_AvTag_C": 0.0,
+      "as_AvTag_C": 0.0,
+      "at_AvTag_C": 0.0,
+      "ra_AvAjT_C": 0.0,
+      "ra_AvNoT_C": 0.0,
+      "ra_AvVeT_C": 0.0,
+      "ra_AvSuT_C": 0.0,
+      "ra_AvCoT_C": 0.0,
+      "to_SuTag_C": 1.0,
+      "as_SuTag_C": 0.25,
+      "at_SuTag_C": 0.033333,
+      "ra_SuAjT_C": 0.5,
+      "ra_SuNoT_C": 0.1,
+      "ra_SuVeT_C": 0.2,
+      "ra_SuAvT_C": 0.0,
+      "ra_SuCoT_C": 1.0,
+      "to_CoTag_C": 1.0,
+      "as_CoTag_C": 0.25,
+      "at_CoTag_C": 0.033333,
+      "ra_CoAjT_C": 0.5,
+      "ra_CoNoT_C": 0.1,
+      "ra_CoVeT_C": 0.2,
+      "ra_CoAvT_C": 0.0,
+      "ra_CoSuT_C": 1.0,
+      "to_ContW_C": 17.0,
+      "as_ContW_C": 4.25,
+      "at_ContW_C": 0.566667,
+      "to_FuncW_C": 20.0,
+      "as_FuncW_C": 5.0,
+      "at_FuncW_C": 0.666667,
+      "ra_CoFuW_C": 0.85,
+      "SimpTTR_S": 0.866667,
+      "CorrTTR_S": 3.356586,
+      "BiLoTTR_S": 0.957926,
+      "UberTTR_S": 74.179808,
+      "MTLDTTR_S": 6.0,
+      "SimpNoV_S": 1.0,
+      "SquaNoV_S": 10.0,
+      "CorrNoV_S": 2.236068,
+      "SimpVeV_S": 1.0,
+      "SquaVeV_S": 5.0,
+      "CorrVeV_S": 1.581139,
+      "SimpAjV_S": 1.0,
+      "SquaAjV_S": 2.0,
+      "CorrAjV_S": 1.0,
+      "SimpAvV_S": 0.0,
+      "SquaAvV_S": 0.0,
+      "CorrAvV_S": 0.0,
+      "TokSenM_S": 120.0,
+      "TokSenS_S": 10.954451,
+      "TokSenL_S": 2.453445,
+      "as_Token_C": 7.5,
+      "as_Sylla_C": 9.0,
+      "at_Sylla_C": 1.2,
+      "as_Chara_C": 38.25,
+      "at_Chara_C": 5.1,
+      "FleschG_S": 5.821667,
+      "AutoRea_S": 5.965,
+      "ColeLia_S": -15.7942,
+      "SmogInd_S": 3.464102,
+      "Gunning_S": 2.5,
+      "LinseaW_S": 3.0,
+      "syllable_complexity": 0.487805,
+      "perc_more_freq_words_morpho_family_affix_per_cw": 0.204446,
+      "inflectional_MCI_10": 5.0,
+      "perc_more_freq_words_morpho_family_prefix_per_cw": 0.0,
+      "prefix_family_size_per_cw": 0.0,
+      "perc_more_freq_words_morpho_family_root": 2.058824,
+      "num_morphemes_per_cw": 3.235294,
+      "dale_chall_3000_coverage": 0.764706,
+      "mean_concreteness": 4.005,
+      "word_difficulty": 0.995,
+      "WRDADV": 0.0,
+      "WRDVALm": 6.321875,
+      "DESSLd": 3.399346,
+      "CNCAll": 29.411765,
+      "CNCCaus": 0.0,
+      "CNCLogic": 0.0,
+      "CNCADC": 0.0,
+      "SMINTEp": 0.314307,
+      "CRFCWOad": 0.0,
+      "implicature_marker_density": 0.0,
+      "story_arc_complexity": 0.0,
+      "tense_consistency": 1.0
+    }
+  },
+  "sentences": [
+    {
+      "index": 0,
+      "text": "Ravi walked to school every morning with his younger sister.",
+      "char_start": 0,
+      "char_end": 60,
+      "surface": {
+        "word_count": 10,
+        "avg_syllables_per_word": 1.5,
+        "polysyllabic_word_count": 5
+      },
+      "syntactic": {
+        "word_count": 10,
+        "tree_height": 0,
+        "clause_count": 1,
+        "is_long_outlier": false
+      },
+      "coherence": {
+        "cosine_sim_to_prev": null,
+        "cosine_sim_to_next": 0.3752,
+        "content_word_overlap_to_prev": null,
+        "content_word_overlap_to_next": 0.0,
+        "connectives": []
+      },
+      "words": [
+        {
+          "word_index": 0,
+          "sent_word_index": 0,
+          "text": "Ravi",
+          "lemma": "Ravi",
+          "pos": "NOUN",
+          "tag": "NNP",
+          "dep_relation": "nsubj",
+          "head_text": "walked",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 2,
+            "n_phonemes": 4,
+            "n_chars": 4,
+            "ppc": 1.0,
+            "spc": 0.5,
+            "orthographic_depth": null,
+            "is_polysyllabic": true,
+            "syllable_chunks": [
+              "ravi"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "ravi",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": null,
+            "oxford_band": null,
+            "aoa_norm": null,
+            "aoa_source": null,
+            "word_difficulty": null,
+            "concreteness": null,
+            "dale_chall_easy": false,
+            "warriner_valence": null,
+            "zipf_frequency": 3.3,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "nsubj",
+            "head_text": "walked"
+          },
+          "ner": {
+            "label": "PERSON",
+            "entity_text": "Ravi"
+          },
+          "synonyms": []
+        },
+        {
+          "word_index": 1,
+          "sent_word_index": 1,
+          "text": "walked",
+          "lemma": "walk",
+          "pos": "VERB",
+          "tag": "VBD",
+          "dep_relation": "ROOT",
+          "head_text": "walked",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 4,
+            "n_chars": 6,
+            "ppc": 0.667,
+            "spc": 0.167,
+            "orthographic_depth": "mild",
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "walked"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 2,
+            "morphemes": [
+              {
+                "text": "walk",
+                "role": "root"
+              },
+              {
+                "text": "ed",
+                "role": "inflection"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.06,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.7y",
+            "word_difficulty": 0.93,
+            "concreteness": 4.07,
+            "dale_chall_easy": true,
+            "warriner_valence": 6.77,
+            "zipf_frequency": 5.08,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "ROOT",
+            "head_text": "walked"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "take the air",
+              "pos": "verb",
+              "definition": "take a walk; go for a walk; walk for pleasure"
+            }
+          ]
+        },
+        {
+          "word_index": 2,
+          "sent_word_index": 2,
+          "text": "to",
+          "lemma": "to",
+          "pos": "ADP",
+          "tag": "IN",
+          "dep_relation": "prep",
+          "head_text": "walked",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 2,
+            "ppc": 1.0,
+            "spc": 0.5,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "to"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "to",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.052,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.6y",
+            "word_difficulty": 3.45,
+            "concreteness": 1.55,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.43,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "prep",
+            "head_text": "walked"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 3,
+          "sent_word_index": 3,
+          "text": "school",
+          "lemma": "school",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "pobj",
+          "head_text": "to",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 4,
+            "n_chars": 6,
+            "ppc": 0.667,
+            "spc": 0.167,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "school"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "school",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.087,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.0y",
+            "word_difficulty": 0.21,
+            "concreteness": 4.79,
+            "dale_chall_easy": true,
+            "warriner_valence": 5.41,
+            "zipf_frequency": 5.71,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "pobj",
+            "head_text": "to"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "schoolhouse",
+              "pos": "noun",
+              "definition": "a building where young people receive education"
+            },
+            {
+              "word": "schooling",
+              "pos": "noun",
+              "definition": "the process of being formally educated at a school"
+            },
+            {
+              "word": "schooltime",
+              "pos": "noun",
+              "definition": "the period of instruction in a school; the time period when school is in session"
+            },
+            {
+              "word": "school day",
+              "pos": "noun",
+              "definition": "the period of instruction in a school; the time period when school is in session"
+            },
+            {
+              "word": "shoal",
+              "pos": "noun",
+              "definition": "a large group of fish"
+            }
+          ]
+        },
+        {
+          "word_index": 4,
+          "sent_word_index": 4,
+          "text": "every",
+          "lemma": "every",
+          "pos": "DET",
+          "tag": "DT",
+          "dep_relation": "det",
+          "head_text": "morning",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 2,
+            "n_phonemes": 4,
+            "n_chars": 5,
+            "ppc": 0.8,
+            "spc": 0.4,
+            "orthographic_depth": null,
+            "is_polysyllabic": true,
+            "syllable_chunks": [
+              "every"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "every",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.146,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.8y",
+            "word_difficulty": 2.72,
+            "concreteness": 2.28,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 5.79,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "det",
+            "head_text": "morning"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 5,
+          "sent_word_index": 5,
+          "text": "morning",
+          "lemma": "morning",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "npadvmod",
+          "head_text": "walked",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 2,
+            "n_phonemes": 5,
+            "n_chars": 7,
+            "ppc": 0.714,
+            "spc": 0.286,
+            "orthographic_depth": null,
+            "is_polysyllabic": true,
+            "syllable_chunks": [
+              "morn",
+              "ing"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "morning",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.075,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.9y",
+            "word_difficulty": 1.56,
+            "concreteness": 3.44,
+            "dale_chall_easy": true,
+            "warriner_valence": 6.41,
+            "zipf_frequency": 5.33,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "npadvmod",
+            "head_text": "walked"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "morn",
+              "pos": "noun",
+              "definition": "the time period between dawn and noon"
+            },
+            {
+              "word": "morning time",
+              "pos": "noun",
+              "definition": "the time period between dawn and noon"
+            },
+            {
+              "word": "forenoon",
+              "pos": "noun",
+              "definition": "the time period between dawn and noon"
+            },
+            {
+              "word": "good morning",
+              "pos": "noun",
+              "definition": "a conventional expression of greeting or farewell"
+            },
+            {
+              "word": "dawn",
+              "pos": "noun",
+              "definition": "the first light of day"
+            },
+            {
+              "word": "dawning",
+              "pos": "noun",
+              "definition": "the first light of day"
+            },
+            {
+              "word": "aurora",
+              "pos": "noun",
+              "definition": "the first light of day"
+            },
+            {
+              "word": "first light",
+              "pos": "noun",
+              "definition": "the first light of day"
+            }
+          ]
+        },
+        {
+          "word_index": 6,
+          "sent_word_index": 6,
+          "text": "with",
+          "lemma": "with",
+          "pos": "ADP",
+          "tag": "IN",
+          "dep_relation": "prep",
+          "head_text": "walked",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 3,
+            "n_chars": 4,
+            "ppc": 0.75,
+            "spc": 0.25,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "with"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "with",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.11,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.3y",
+            "word_difficulty": 3.0,
+            "concreteness": 2.0,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 6.85,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "prep",
+            "head_text": "walked"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 7,
+          "sent_word_index": 7,
+          "text": "his",
+          "lemma": "his",
+          "pos": "PRON",
+          "tag": "PRP$",
+          "dep_relation": "poss",
+          "head_text": "sister",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 3,
+            "n_chars": 3,
+            "ppc": 1.0,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "his"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "his",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.062,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.7y",
+            "word_difficulty": 1.86,
+            "concreteness": 3.14,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 6.51,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "poss",
+            "head_text": "sister"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 8,
+          "sent_word_index": 8,
+          "text": "younger",
+          "lemma": "young",
+          "pos": "ADJ",
+          "tag": "JJR",
+          "dep_relation": "amod",
+          "head_text": "sister",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 2,
+            "n_phonemes": 5,
+            "n_chars": 7,
+            "ppc": 0.714,
+            "spc": 0.286,
+            "orthographic_depth": "mild",
+            "is_polysyllabic": true,
+            "syllable_chunks": [
+              "young",
+              "er"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 2,
+            "morphemes": [
+              {
+                "text": "young",
+                "role": "root"
+              },
+              {
+                "text": "er",
+                "role": "suffix"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.155,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.9y",
+            "word_difficulty": 1.84,
+            "concreteness": 3.16,
+            "dale_chall_easy": true,
+            "warriner_valence": 6.31,
+            "zipf_frequency": 5.43,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "amod",
+            "head_text": "sister"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "immature",
+              "pos": "adj",
+              "definition": "(used of living things especially persons) in an early period of life or development or growth"
+            },
+            {
+              "word": "new",
+              "pos": "adj",
+              "definition": "(of crops) harvested at an early stage of development; before complete maturity"
+            },
+            {
+              "word": "youthful",
+              "pos": "adj",
+              "definition": "suggestive of youth; vigorous and fresh"
+            },
+            {
+              "word": "vernal",
+              "pos": "adj",
+              "definition": "suggestive of youth; vigorous and fresh"
+            },
+            {
+              "word": "unseasoned",
+              "pos": "adj",
+              "definition": "not tried or tested by experience"
+            },
+            {
+              "word": "untested",
+              "pos": "adj",
+              "definition": "not tried or tested by experience"
+            },
+            {
+              "word": "untried",
+              "pos": "adj",
+              "definition": "not tried or tested by experience"
+            }
+          ]
+        },
+        {
+          "word_index": 9,
+          "sent_word_index": 9,
+          "text": "sister",
+          "lemma": "sister",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "pobj",
+          "head_text": "with",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 2,
+            "n_phonemes": 5,
+            "n_chars": 6,
+            "ppc": 0.833,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": true,
+            "syllable_chunks": [
+              "sis",
+              "ter"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "sister",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.041,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.5y",
+            "word_difficulty": 1.0,
+            "concreteness": 4.0,
+            "dale_chall_easy": true,
+            "warriner_valence": 7.0,
+            "zipf_frequency": 4.95,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "pobj",
+            "head_text": "with"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "sis",
+              "pos": "noun",
+              "definition": "a female person who has the same parents as another person"
+            },
+            {
+              "word": "baby",
+              "pos": "noun",
+              "definition": "(slang) sometimes used as a term of address for attractive young women"
+            },
+            {
+              "word": "babe",
+              "pos": "noun",
+              "definition": "(slang) sometimes used as a term of address for attractive young women"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "text": "Their mother packed lunch for both of them.",
+      "char_start": 61,
+      "char_end": 104,
+      "surface": {
+        "word_count": 8,
+        "avg_syllables_per_word": 1.12,
+        "polysyllabic_word_count": 1
+      },
+      "syntactic": {
+        "word_count": 8,
+        "tree_height": 0,
+        "clause_count": 1,
+        "is_long_outlier": false
+      },
+      "coherence": {
+        "cosine_sim_to_prev": 0.3752,
+        "cosine_sim_to_next": 0.2534,
+        "content_word_overlap_to_prev": 0.0,
+        "content_word_overlap_to_next": 0.0,
+        "connectives": []
+      },
+      "words": [
+        {
+          "word_index": 10,
+          "sent_word_index": 0,
+          "text": "Their",
+          "lemma": "their",
+          "pos": "PRON",
+          "tag": "PRP$",
+          "dep_relation": "poss",
+          "head_text": "lunch",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 5,
+            "ppc": 0.4,
+            "spc": 0.2,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "their"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "their",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.198,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 5.4y",
+            "word_difficulty": 1.66,
+            "concreteness": 3.34,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 6.33,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "poss",
+            "head_text": "lunch"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 11,
+          "sent_word_index": 1,
+          "text": "mother",
+          "lemma": "mother",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "npadvmod",
+          "head_text": "packed",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 2,
+            "n_phonemes": 4,
+            "n_chars": 6,
+            "ppc": 0.667,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": true,
+            "syllable_chunks": [
+              "moth",
+              "er"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "mother",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.0,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 2.6y",
+            "word_difficulty": 0.4,
+            "concreteness": 4.6,
+            "dale_chall_easy": true,
+            "warriner_valence": 7.53,
+            "zipf_frequency": 5.24,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "npadvmod",
+            "head_text": "packed"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "female parent",
+              "pos": "noun",
+              "definition": "a woman who has given birth to a child (also used as a term of address to your mother)"
+            }
+          ]
+        },
+        {
+          "word_index": 12,
+          "sent_word_index": 2,
+          "text": "packed",
+          "lemma": "pack",
+          "pos": "VERB",
+          "tag": "VBD",
+          "dep_relation": "amod",
+          "head_text": "lunch",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 4,
+            "n_chars": 6,
+            "ppc": 0.667,
+            "spc": 0.167,
+            "orthographic_depth": "mild",
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "packed"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 2,
+            "morphemes": [
+              {
+                "text": "pack",
+                "role": "root"
+              },
+              {
+                "text": "ed",
+                "role": "inflection"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A2",
+            "oxford_band": "3000",
+            "aoa_norm": 0.302,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 6.6y",
+            "word_difficulty": 1.17,
+            "concreteness": 3.83,
+            "dale_chall_easy": true,
+            "warriner_valence": 5.55,
+            "zipf_frequency": 4.66,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "amod",
+            "head_text": "lunch"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "bundle",
+              "pos": "verb",
+              "definition": "compress into a wad"
+            },
+            {
+              "word": "wad",
+              "pos": "verb",
+              "definition": "compress into a wad"
+            },
+            {
+              "word": "compact",
+              "pos": "verb",
+              "definition": "compress into a wad"
+            },
+            {
+              "word": "carry",
+              "pos": "verb",
+              "definition": "have with oneself; have on one's person"
+            },
+            {
+              "word": "take",
+              "pos": "verb",
+              "definition": "have with oneself; have on one's person"
+            },
+            {
+              "word": "throng",
+              "pos": "verb",
+              "definition": "press tightly together or cram"
+            },
+            {
+              "word": "mob",
+              "pos": "verb",
+              "definition": "press tightly together or cram"
+            },
+            {
+              "word": "pile",
+              "pos": "verb",
+              "definition": "press tightly together or cram"
+            }
+          ]
+        },
+        {
+          "word_index": 13,
+          "sent_word_index": 3,
+          "text": "lunch",
+          "lemma": "lunch",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "ROOT",
+          "head_text": "lunch",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 4,
+            "n_chars": 5,
+            "ppc": 0.8,
+            "spc": 0.2,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "lunch"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "lunch",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.088,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.1y",
+            "word_difficulty": 0.69,
+            "concreteness": 4.31,
+            "dale_chall_easy": true,
+            "warriner_valence": 6.64,
+            "zipf_frequency": 4.66,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "ROOT",
+            "head_text": "lunch"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "luncheon",
+              "pos": "noun",
+              "definition": "a midday meal"
+            },
+            {
+              "word": "tiffin",
+              "pos": "noun",
+              "definition": "a midday meal"
+            },
+            {
+              "word": "dejeuner",
+              "pos": "noun",
+              "definition": "a midday meal"
+            }
+          ]
+        },
+        {
+          "word_index": 14,
+          "sent_word_index": 4,
+          "text": "for",
+          "lemma": "for",
+          "pos": "ADP",
+          "tag": "IN",
+          "dep_relation": "prep",
+          "head_text": "lunch",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 3,
+            "ppc": 0.667,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "for"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "for",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.087,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.0y",
+            "word_difficulty": 3.37,
+            "concreteness": 1.63,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.01,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "prep",
+            "head_text": "lunch"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 15,
+          "sent_word_index": 5,
+          "text": "both",
+          "lemma": "both",
+          "pos": "PRON",
+          "tag": "DT",
+          "dep_relation": "pobj",
+          "head_text": "for",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 3,
+            "n_chars": 4,
+            "ppc": 0.75,
+            "spc": 0.25,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "both"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "both",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.136,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.6y",
+            "word_difficulty": 2.03,
+            "concreteness": 2.97,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 5.79,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "pobj",
+            "head_text": "for"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 16,
+          "sent_word_index": 6,
+          "text": "of",
+          "lemma": "of",
+          "pos": "ADP",
+          "tag": "IN",
+          "dep_relation": "prep",
+          "head_text": "both",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 2,
+            "ppc": 1.0,
+            "spc": 0.5,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "of"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "of",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.106,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.3y",
+            "word_difficulty": 3.33,
+            "concreteness": 1.67,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.4,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "prep",
+            "head_text": "both"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 17,
+          "sent_word_index": 7,
+          "text": "them",
+          "lemma": "they",
+          "pos": "PRON",
+          "tag": "PRP",
+          "dep_relation": "pobj",
+          "head_text": "of",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 3,
+            "n_chars": 4,
+            "ppc": 0.75,
+            "spc": 0.25,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "them"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "them",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.124,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.5y",
+            "word_difficulty": 2.07,
+            "concreteness": 2.93,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 6.5,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "pobj",
+            "head_text": "of"
+          },
+          "ner": null,
+          "synonyms": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "text": "On the way they passed a small pond where frogs jumped and splashed in the water.",
+      "char_start": 105,
+      "char_end": 186,
+      "surface": {
+        "word_count": 16,
+        "avg_syllables_per_word": 1.06,
+        "polysyllabic_word_count": 1
+      },
+      "syntactic": {
+        "word_count": 16,
+        "tree_height": 1,
+        "clause_count": 2,
+        "is_long_outlier": false
+      },
+      "coherence": {
+        "cosine_sim_to_prev": 0.2534,
+        "cosine_sim_to_next": null,
+        "content_word_overlap_to_prev": 0.0,
+        "content_word_overlap_to_next": null,
+        "connectives": [
+          {
+            "text": "and",
+            "category": "additive",
+            "char_offset": 55
+          }
+        ]
+      },
+      "words": [
+        {
+          "word_index": 18,
+          "sent_word_index": 0,
+          "text": "On",
+          "lemma": "on",
+          "pos": "ADP",
+          "tag": "IN",
+          "dep_relation": "prep",
+          "head_text": "passed",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 2,
+            "ppc": 1.0,
+            "spc": 0.5,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "on"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "on",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.055,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.7y",
+            "word_difficulty": 1.75,
+            "concreteness": 3.25,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 6.91,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "prep",
+            "head_text": "passed"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 19,
+          "sent_word_index": 1,
+          "text": "the",
+          "lemma": "the",
+          "pos": "DET",
+          "tag": "DT",
+          "dep_relation": "det",
+          "head_text": "way",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 3,
+            "ppc": 0.667,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "the"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "the",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.049,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.6y",
+            "word_difficulty": 3.57,
+            "concreteness": 1.43,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.73,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "det",
+            "head_text": "way"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 20,
+          "sent_word_index": 2,
+          "text": "way",
+          "lemma": "way",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "pobj",
+          "head_text": "On",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 3,
+            "ppc": 0.667,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "way"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "way",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.191,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 5.3y",
+            "word_difficulty": 2.66,
+            "concreteness": 2.34,
+            "dale_chall_easy": true,
+            "warriner_valence": 5.91,
+            "zipf_frequency": 6.01,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "pobj",
+            "head_text": "On"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "manner",
+              "pos": "noun",
+              "definition": "how something is done or how it happens"
+            },
+            {
+              "word": "mode",
+              "pos": "noun",
+              "definition": "how something is done or how it happens"
+            },
+            {
+              "word": "style",
+              "pos": "noun",
+              "definition": "how something is done or how it happens"
+            },
+            {
+              "word": "fashion",
+              "pos": "noun",
+              "definition": "how something is done or how it happens"
+            },
+            {
+              "word": "means",
+              "pos": "noun",
+              "definition": "how a result is obtained or an end is achieved"
+            },
+            {
+              "word": "agency",
+              "pos": "noun",
+              "definition": "how a result is obtained or an end is achieved"
+            },
+            {
+              "word": "direction",
+              "pos": "noun",
+              "definition": "a line leading to a place or point"
+            },
+            {
+              "word": "path",
+              "pos": "noun",
+              "definition": "a course of conduct"
+            }
+          ]
+        },
+        {
+          "word_index": 21,
+          "sent_word_index": 3,
+          "text": "they",
+          "lemma": "they",
+          "pos": "PRON",
+          "tag": "PRP",
+          "dep_relation": "nsubj",
+          "head_text": "passed",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 4,
+            "ppc": 0.5,
+            "spc": 0.25,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "they"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "they",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.124,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.5y",
+            "word_difficulty": 2.07,
+            "concreteness": 2.93,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 6.5,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "nsubj",
+            "head_text": "passed"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 22,
+          "sent_word_index": 4,
+          "text": "passed",
+          "lemma": "pass",
+          "pos": "VERB",
+          "tag": "VBD",
+          "dep_relation": "ROOT",
+          "head_text": "passed",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 4,
+            "n_chars": 6,
+            "ppc": 0.667,
+            "spc": 0.167,
+            "orthographic_depth": "mild",
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "passed"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 2,
+            "morphemes": [
+              {
+                "text": "pass",
+                "role": "root"
+              },
+              {
+                "text": "ed",
+                "role": "inflection"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A2",
+            "oxford_band": "3000",
+            "aoa_norm": 0.2,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 5.4y",
+            "word_difficulty": 2.29,
+            "concreteness": 2.71,
+            "dale_chall_easy": true,
+            "warriner_valence": 5.73,
+            "zipf_frequency": 5.05,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "ROOT",
+            "head_text": "passed"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "go through",
+              "pos": "verb",
+              "definition": "go across or through"
+            },
+            {
+              "word": "go across",
+              "pos": "verb",
+              "definition": "go across or through"
+            },
+            {
+              "word": "travel by",
+              "pos": "verb",
+              "definition": "move past"
+            },
+            {
+              "word": "pass by",
+              "pos": "verb",
+              "definition": "move past"
+            },
+            {
+              "word": "surpass",
+              "pos": "verb",
+              "definition": "move past"
+            },
+            {
+              "word": "go past",
+              "pos": "verb",
+              "definition": "move past"
+            },
+            {
+              "word": "go by",
+              "pos": "verb",
+              "definition": "move past"
+            },
+            {
+              "word": "legislate",
+              "pos": "verb",
+              "definition": "make laws, bills, etc. or bring into effect by legislation"
+            }
+          ]
+        },
+        {
+          "word_index": 23,
+          "sent_word_index": 5,
+          "text": "a",
+          "lemma": "a",
+          "pos": "DET",
+          "tag": "DT",
+          "dep_relation": "det",
+          "head_text": "pond",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 1,
+            "n_chars": 1,
+            "ppc": 1.0,
+            "spc": 1.0,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "a"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "a",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.0,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 2.4y",
+            "word_difficulty": 3.54,
+            "concreteness": 1.46,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.36,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "det",
+            "head_text": "pond"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 24,
+          "sent_word_index": 6,
+          "text": "small",
+          "lemma": "small",
+          "pos": "ADJ",
+          "tag": "JJ",
+          "dep_relation": "amod",
+          "head_text": "pond",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 4,
+            "n_chars": 5,
+            "ppc": 0.8,
+            "spc": 0.2,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "small"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "small",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.034,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.4y",
+            "word_difficulty": 1.78,
+            "concreteness": 3.22,
+            "dale_chall_easy": true,
+            "warriner_valence": 5.76,
+            "zipf_frequency": 5.51,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "amod",
+            "head_text": "pond"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "little",
+              "pos": "adj",
+              "definition": "limited or below average in number or quantity or magnitude or extent"
+            },
+            {
+              "word": "minor",
+              "pos": "adj",
+              "definition": "limited in size or scope"
+            },
+            {
+              "word": "modest",
+              "pos": "adj",
+              "definition": "limited in size or scope"
+            },
+            {
+              "word": "humble",
+              "pos": "adj",
+              "definition": "low or inferior in station or quality"
+            },
+            {
+              "word": "low",
+              "pos": "adj",
+              "definition": "low or inferior in station or quality"
+            },
+            {
+              "word": "lowly",
+              "pos": "adj",
+              "definition": "low or inferior in station or quality"
+            },
+            {
+              "word": "minuscule",
+              "pos": "adj",
+              "definition": "lowercase"
+            },
+            {
+              "word": "belittled",
+              "pos": "adj",
+              "definition": "made to seem smaller or less (especially in worth)"
+            }
+          ]
+        },
+        {
+          "word_index": 25,
+          "sent_word_index": 7,
+          "text": "pond",
+          "lemma": "pond",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "dobj",
+          "head_text": "passed",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 4,
+            "n_chars": 4,
+            "ppc": 1.0,
+            "spc": 0.25,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "pond"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "pond",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "B1",
+            "oxford_band": "5000",
+            "aoa_norm": 0.177,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 5.1y",
+            "word_difficulty": 0.1,
+            "concreteness": 4.9,
+            "dale_chall_easy": true,
+            "warriner_valence": 6.32,
+            "zipf_frequency": 3.98,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 0,
+            "dep_relation": "dobj",
+            "head_text": "passed"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "pool",
+              "pos": "noun",
+              "definition": "a small lake"
+            }
+          ]
+        },
+        {
+          "word_index": 26,
+          "sent_word_index": 8,
+          "text": "where",
+          "lemma": "where",
+          "pos": "SCONJ",
+          "tag": "WRB",
+          "dep_relation": "advmod",
+          "head_text": "splashed",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 5,
+            "ppc": 0.4,
+            "spc": 0.2,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "where"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "where",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.125,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.5y",
+            "word_difficulty": 3.34,
+            "concreteness": 1.66,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 6.0,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "advmod",
+            "head_text": "splashed"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 27,
+          "sent_word_index": 9,
+          "text": "frogs",
+          "lemma": "frog",
+          "pos": "NOUN",
+          "tag": "NNS",
+          "dep_relation": "nsubj",
+          "head_text": "jumped",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 5,
+            "n_chars": 5,
+            "ppc": 1.0,
+            "spc": 0.2,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "frogs"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 2,
+            "morphemes": [
+              {
+                "text": "frog",
+                "role": "root"
+              },
+              {
+                "text": "s",
+                "role": "inflection"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.109,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.3y",
+            "word_difficulty": 0.0,
+            "concreteness": 5.0,
+            "dale_chall_easy": true,
+            "warriner_valence": 5.84,
+            "zipf_frequency": 3.89,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "nsubj",
+            "head_text": "jumped"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "toad",
+              "pos": "noun",
+              "definition": "any of various tailless stout-bodied amphibians with long hind limbs for leaping; semiaquatic and terrestrial species"
+            },
+            {
+              "word": "toad frog",
+              "pos": "noun",
+              "definition": "any of various tailless stout-bodied amphibians with long hind limbs for leaping; semiaquatic and terrestrial species"
+            },
+            {
+              "word": "anuran",
+              "pos": "noun",
+              "definition": "any of various tailless stout-bodied amphibians with long hind limbs for leaping; semiaquatic and terrestrial species"
+            },
+            {
+              "word": "batrachian",
+              "pos": "noun",
+              "definition": "any of various tailless stout-bodied amphibians with long hind limbs for leaping; semiaquatic and terrestrial species"
+            },
+            {
+              "word": "salientian",
+              "pos": "noun",
+              "definition": "any of various tailless stout-bodied amphibians with long hind limbs for leaping; semiaquatic and terrestrial species"
+            },
+            {
+              "word": "gaul",
+              "pos": "noun",
+              "definition": "a person of French descent"
+            }
+          ]
+        },
+        {
+          "word_index": 28,
+          "sent_word_index": 10,
+          "text": "jumped",
+          "lemma": "jump",
+          "pos": "VERB",
+          "tag": "VBD",
+          "dep_relation": "relcl",
+          "head_text": "pond",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 5,
+            "n_chars": 6,
+            "ppc": 0.833,
+            "spc": 0.167,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "jumped"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 2,
+            "morphemes": [
+              {
+                "text": "jump",
+                "role": "root"
+              },
+              {
+                "text": "ed",
+                "role": "inflection"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A2",
+            "oxford_band": "3000",
+            "aoa_norm": 0.031,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.4y",
+            "word_difficulty": 0.48,
+            "concreteness": 4.52,
+            "dale_chall_easy": true,
+            "warriner_valence": 6.44,
+            "zipf_frequency": 4.69,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "relcl",
+            "head_text": "pond"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "leap",
+              "pos": "verb",
+              "definition": "move forward by leaps and bounds"
+            },
+            {
+              "word": "bound",
+              "pos": "verb",
+              "definition": "move forward by leaps and bounds"
+            },
+            {
+              "word": "spring",
+              "pos": "verb",
+              "definition": "move forward by leaps and bounds"
+            },
+            {
+              "word": "startle",
+              "pos": "verb",
+              "definition": "move or jump suddenly, as if in surprise or alarm"
+            },
+            {
+              "word": "start",
+              "pos": "verb",
+              "definition": "move or jump suddenly, as if in surprise or alarm"
+            },
+            {
+              "word": "leap out",
+              "pos": "verb",
+              "definition": "be highly noticeable"
+            },
+            {
+              "word": "jump out",
+              "pos": "verb",
+              "definition": "be highly noticeable"
+            },
+            {
+              "word": "stand out",
+              "pos": "verb",
+              "definition": "be highly noticeable"
+            }
+          ]
+        },
+        {
+          "word_index": 29,
+          "sent_word_index": 11,
+          "text": "and",
+          "lemma": "and",
+          "pos": "CCONJ",
+          "tag": "CC",
+          "dep_relation": "cc",
+          "head_text": "jumped",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 3,
+            "n_chars": 3,
+            "ppc": 1.0,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "and"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "and",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.065,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.8y",
+            "word_difficulty": 3.48,
+            "concreteness": 1.52,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.41,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "cc",
+            "head_text": "jumped"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 30,
+          "sent_word_index": 12,
+          "text": "splashed",
+          "lemma": "splash",
+          "pos": "VERB",
+          "tag": "VBD",
+          "dep_relation": "conj",
+          "head_text": "jumped",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 6,
+            "n_chars": 8,
+            "ppc": 0.75,
+            "spc": 0.125,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "splashed"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 2,
+            "morphemes": [
+              {
+                "text": "splash",
+                "role": "root"
+              },
+              {
+                "text": "ed",
+                "role": "inflection"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "B1",
+            "oxford_band": "off_list",
+            "aoa_norm": 0.082,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 4.0y",
+            "word_difficulty": 0.81,
+            "concreteness": 4.19,
+            "dale_chall_easy": true,
+            "warriner_valence": 6.53,
+            "zipf_frequency": 3.85,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "conj",
+            "head_text": "jumped"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "sprinkle",
+              "pos": "verb",
+              "definition": "cause (a liquid) to spatter about, especially with force"
+            },
+            {
+              "word": "splosh",
+              "pos": "verb",
+              "definition": "cause (a liquid) to spatter about, especially with force"
+            },
+            {
+              "word": "squelch",
+              "pos": "verb",
+              "definition": "walk through mud or mire"
+            },
+            {
+              "word": "squish",
+              "pos": "verb",
+              "definition": "walk through mud or mire"
+            },
+            {
+              "word": "slosh",
+              "pos": "verb",
+              "definition": "walk through mud or mire"
+            },
+            {
+              "word": "slop",
+              "pos": "verb",
+              "definition": "walk through mud or mire"
+            },
+            {
+              "word": "spatter",
+              "pos": "verb",
+              "definition": "dash a liquid upon or against"
+            },
+            {
+              "word": "splatter",
+              "pos": "verb",
+              "definition": "dash a liquid upon or against"
+            }
+          ]
+        },
+        {
+          "word_index": 31,
+          "sent_word_index": 13,
+          "text": "in",
+          "lemma": "in",
+          "pos": "ADP",
+          "tag": "IN",
+          "dep_relation": "prep",
+          "head_text": "splashed",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 2,
+            "ppc": 1.0,
+            "spc": 0.5,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "in"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "in",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.045,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.5y",
+            "word_difficulty": 2.0,
+            "concreteness": 3.0,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.27,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "prep",
+            "head_text": "splashed"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 32,
+          "sent_word_index": 14,
+          "text": "the",
+          "lemma": "the",
+          "pos": "DET",
+          "tag": "DT",
+          "dep_relation": "det",
+          "head_text": "water",
+          "is_content_word": false,
+          "surface": {
+            "syllable_count": 1,
+            "n_phonemes": 2,
+            "n_chars": 3,
+            "ppc": 0.667,
+            "spc": 0.333,
+            "orthographic_depth": null,
+            "is_polysyllabic": false,
+            "syllable_chunks": [
+              "the"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "the",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.049,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 3.6y",
+            "word_difficulty": 3.57,
+            "concreteness": 1.43,
+            "dale_chall_easy": true,
+            "warriner_valence": null,
+            "zipf_frequency": 7.73,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "det",
+            "head_text": "water"
+          },
+          "ner": null,
+          "synonyms": []
+        },
+        {
+          "word_index": 33,
+          "sent_word_index": 15,
+          "text": "water",
+          "lemma": "water",
+          "pos": "NOUN",
+          "tag": "NN",
+          "dep_relation": "pobj",
+          "head_text": "in",
+          "is_content_word": true,
+          "surface": {
+            "syllable_count": 2,
+            "n_phonemes": 4,
+            "n_chars": 5,
+            "ppc": 0.8,
+            "spc": 0.4,
+            "orthographic_depth": null,
+            "is_polysyllabic": true,
+            "syllable_chunks": [
+              "wa",
+              "ter"
+            ]
+          },
+          "morphology": {
+            "morpheme_count": 1,
+            "morphemes": [
+              {
+                "text": "water",
+                "role": "root"
+              }
+            ],
+            "is_compound": false
+          },
+          "lexical": {
+            "cefr_level": "A1",
+            "oxford_band": "3000",
+            "aoa_norm": 0.0,
+            "aoa_source": "Kuperman+Brysbaert AoA ≈ 2.6y",
+            "word_difficulty": 0.0,
+            "concreteness": 5.0,
+            "dale_chall_easy": true,
+            "warriner_valence": 7.0,
+            "zipf_frequency": 5.52,
+            "is_indic_word": false
+          },
+          "syntactic": {
+            "clause_depth": 1,
+            "dep_relation": "pobj",
+            "head_text": "in"
+          },
+          "ner": null,
+          "synonyms": [
+            {
+              "word": "body of water",
+              "pos": "noun",
+              "definition": "the part of the earth's surface covered with water (such as a river or lake or ocean)"
+            },
+            {
+              "word": "water system",
+              "pos": "noun",
+              "definition": "a facility that provides a source of water"
+            },
+            {
+              "word": "water supply",
+              "pos": "noun",
+              "definition": "a facility that provides a source of water"
+            },
+            {
+              "word": "urine",
+              "pos": "noun",
+              "definition": "liquid excretory product"
+            },
+            {
+              "word": "piss",
+              "pos": "noun",
+              "definition": "liquid excretory product"
+            },
+            {
+              "word": "pee",
+              "pos": "noun",
+              "definition": "liquid excretory product"
+            },
+            {
+              "word": "piddle",
+              "pos": "noun",
+              "definition": "liquid excretory product"
+            },
+            {
+              "word": "weewee",
+              "pos": "noun",
+              "definition": "liquid excretory product"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
