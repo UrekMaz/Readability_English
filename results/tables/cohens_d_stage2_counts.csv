@@ -1,0 +1,11 @@
+Dimension,n_total,n_EN,n_Ridge,n_RF,n_union
+D1_Surface_Word_Level,31,5,12,8,12
+D2_Morphological_Complexity,42,4,3,12,12
+D3_Lexical_Sophistication,43,4,4,9,9
+D4_Syntactic_Complexity,73,4,11,18,22
+D5_Grammatical_Density_and_Diversity,90,7,23,27,34
+D6_Textual_Cohesion,78,3,7,18,18
+D7_Semantic_Coherence,20,4,7,5,7
+D8_Discourse_Structure_and_Organisation,75,5,2,9,10
+D9_Semantics_and_Pragmatics,39,5,11,15,16
+D10_Readability_Surface_Indices,12,3,4,6,6

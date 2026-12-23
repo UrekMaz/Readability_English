@@ -1,0 +1,2344 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+\usepackage{svg}
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+\usepackage{natbib}
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{makecell}
+\usepackage{comment}
+\usepackage{hyperref}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\title{Readability Assistant: A Tool for Automated Analysis and Leveling of Primary-Grade English Texts for Indian School Curricula}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\}
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+
+
+\begin{document}
+\maketitle 
+\begin{abstract}
+
+%decodability labeling, oral reading fluency (ORF) probe selection, and curriculum design. 
+%The SotA black box models ex. InterpretARA \cite{interpretARA} are great at grade labeling tasks given large datasets, but they fall behind in  explainability. 
+%We frame ARA as a problem of \emph{linguistic coverage and explanation}: we ask which dimensions of complexity, each moving with grade, what they each independently predict. 
+
+Automated readability assessment (ARA) of school-level texts supports reading fluency instruction, language learning, and curriculum design. Neural systems, a product of recent research, excel at grade labelling but return little to nothing a user can act on. A need for recalibration for the Indian school context arises, where English is a second language acquired through textbook-centric pedagogy and the National Council of Educational Research and Training (NCERT) defines a text progression that US- or UK-derived norms do not necessarily capture fully. We develop readability assessment for NCERT-aligned English-medium instruction (Grades 2--8) while exploring the potential for level adjustment of the text via interpretable linguistic cues. 
+On a limited available corpus of NCERT stories, we select features from
+across ten linguistic dimensions to obtain 
+interpretable classifiers competitive with strong hybrid transformer baselines. 
+The resulting compact set of NCERT-calibrated levers are shown to effectively drive the proposed teacher-in-the-loop re-leveling interface. %: a teacher checks a candidate text against the NCERT band for a target grade and edits it in dimension-specific ways, guided by the individual dimension scores, token-level highlighting, and constrained edit suggestions. An evaluation with English-language curriculum experts indicates the workflow is usable for classroom text selection and adaptation.
+
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+%\paragraph{Readability and ORF in schools.}
+%Reading research has long converged on the view that proficient reading emerges from two intertwined strands, word recognition and language comprehension, that develop in parallel and become increasingly automatic with practice \citep{scarborough2001rope,chall1983stages, seidenberg2018oraltoreading}.  Stage-based developmental models such as \citeauthor{chall1983stages}'s five stages establish that the dominant driver of text difficulty is not constant across grades: phoneme--grapheme regularity and word length dominate at Grades 1--2, vocabulary breadth and syntactic complexity dominate at Grades 4--8, and
+%discourse-level features (cohesion, abstraction, nominalisation) dominate later \citep{chall1983stages,nelson2012ccssreadability}.  This developmental gradient is the empirical foundation of any operational readability system: a single scalar that collapses these strands cannot, by construction, support \emph{targeted} feedback to a teacher who needs to know
+%\emph{which} aspect of a passage is misaligned with the intended grade.
+
+%------------------------------------------------------
+Research on measuring the readability of texts has long been of interest. In particular, readability formulas based on word and sentence complexity have been used to match readers with texts in school language learning environments. The need for readability measurement tools is even more critical in second language contexts. 
+In India, English is overwhelmingly acquired as a second language (ESL) through
+classroom textbooks, with limited out-of-school exposure
+\cite{ncert2006english}.  The National Council of Educational Research and Training (NCERT) is the central body that produces the English literature textbooks used across the country, and the texts within these books constitute the de-facto ``known universe'' of vocabulary and structure
+that an Indian learner is expected to encounter at any given grade. Despite this central role, no systematic, NCERT-calibrated tool exists for grade-levelling a candidate text or oral reading fluency (ORF) passage. Teachers and curriculum designers therefore rely on (i) US/UK-derived classical formulas (Flesch, Flesch--Kincaid, SMOG, Dale--Chall) that are known to be inappropriate as-is for Indian L2 learners
+\citep{vajjala2012l2,sinha2014hindi}, or (ii) expert judgment, which is subjective and unscalable.
+
+\paragraph{Scope.} India's school landscape is heterogeneous: multiple central and state boards coexist, and overall attainment differs across boards and across urban--rural contexts. We therefore scope this work explicitly to \emph{NCERT-aligned, English-medium curricula, Grades
+2--8}. Because NCERT is the central curriculum framework, we treat its textbook progression as the reference scale for our taxonomy and classifier while also discussing its extension to a specfic state board. %We show (sec.~\ref{sec:model-generalisation}) that NCERT-referenced predictions can be \emph{calibrated} to a specific state board (Telangana) with a simple learned mapping when board-specific data are available.
+
+%------------------------------------------------------
+
+%\paragraph{The gap between classical formulas and SotA neural ARA.}
+
+Classical readability formulas use simple proxies for lexical sophistication and syntactic complexity, ignoring every other property of a text. Those two signals correlate strongly with grade in any structured curriculum, and the additional accuracy that richer feature inventories buy on small school corpora is consistently \emph{modest} rather than transformational \citep{benjamin2012reviewreadability,lee2021pushing}. Modern hybrid transformer systems press this ceiling higher, but they require large grade-labelled corpora and return no element-wise breakdown that maps onto a pedagogically usable construct. 
+
+Finally, there is the constant need for curriculum-related content curation for learning and testing in school.  We therefore state the objective as building a dimensional (or element-wise) account of text complexity that a teacher can act on within a specific curriculum. This follows a productive line in low-resource ARA: where corpora are small and curriculum-bound, the returns come from features that encode the specific linguistic context  with statistical machine learning models rather than simply scaling up deep learning models \cite{wilkens2024hybrid}; \citet{imperial2023closely}. %show for Philippine languages, where a purpose-built feature outperforms off-the-shelf multilingual models and complements them when combined. Our situation is analogous:
+Our context is defined by Indian English, a centrally defined grade progression, and few labelled texts. We therefore invest in linguistic coverage and in keeping that coverage intact through selection, so that each of ten dimensions retains features a teacher can recognise and act on. Feature-based grade prediction is the instrument that calibrates those features against the NCERT scale; the result provides levers for an interactive re-leveling interface. %per-dimension levers it yields, surfaced in an interactive re-leveling interface, are the deliverable.
+
+\paragraph{Why dimensions are kept apart.} Linguistic features of text complexity are heavily inter-correlated, and the most grade-predictive of them are also the most surface-level: word length and sentence length track grade closely in any structured curriculum. Selecting over a single pooled feature vector therefore converges on a small set of surface proxies, and the constructs that carry the pedagogical content of a text, cohesion, discourse organisation, morphological load, are eliminated %not because they are uninformative but 
+because a correlated and blunter feature explains the same variance first. This is a problem for a curation tool even when it is harmless for a classifier: a teacher asked to make a passage suitable for Grade 4 needs more levers than ``use simpler words''. We therefore organise features into ten linguistically motivated dimensions and run selection within each dimension before pooling, so that every dimension contributes its own strongest features to the final model. %The dimensions are not statistically independent, and we do not treat them as such; the design goal is that each is \emph{represented} by features characteristic of it, so that the interface can expose an edit lever per construct rather than several restatements of length. 
+
+
+
+\begin{comment}
+VERY NICE But May OMIT
+paragraph{Explainable, multi-dimensional ARA for an Indian curriculum.}
+We adopt the follwing design principles-
+\textbf{P1.} Showing a vector of dimension-level scores and predicted grade based on them, each grounded in a linguistic or cognitive construct would be a more natural output unit for a teacher-facing tool rather then just a single scalar grade level.
+\citep{grasser2004cohmetrix,mcnamara2014cohmetrixbook,
+nelson2012ccssreadability,khosravi2022xaied}.
+\textbf{P2.} The model class should be small, regularized, and interpretable end-to-end: we use linear and tree-based base learners with a transparent
+selection pipeline rather than a deep learning approach, both because the limited NCERT data ($n{=}172$)
+favours simple models \citep{lee2021pushing}.
+\textbf{P3.} Dimensions must be elicited from a balanced selection
+procedure: feature elimination is run \emph{within} each dimension before pooling, so that the final classifier represents every dimension rather than collapsing onto whichever bucket happens to win the
+multiple-comparison race.
+
+\end{comment}
+
+%\paragraph{Contributions}
+
+Our specific contributions in this work are summarised below:
+\begin{enumerate}
+\item \textbf{NCERT English readability corpus.} We curate a corpus of English-literature stories spanning grades 2--8 from NCERT and Telangana State \footnote{We will release the cleaned corpus (with source attribution), code, and pipelines for reproducibility upon acceptance.}. The textbooks are publicly available, and we intend to redistribute our cleaned text as a useful resource for future work.
+
+\item \textbf{Ten-dimension feature taxonomy with Indian-context features.} We organise and prune ${\sim}500$ candidate features into ten linguistic dimensions (D1--D10), drawing on existing toolkits and supplementing them with custom implementation for the Indian curriculum context, using topic distributions from an India-centric Wikipedia corpus and a cultural-entity density measure
+(sec.~\ref{sec:features-toolkits}).
+
+\item \textbf{NCERT-calibrated dimensional analysis.} Under dimension-balanced feature
+selection and given corpus size, %and nested cross-validation, 
+our interpretable classifiers perform on par
+with strong hybrid transformer baselines. %while yielding, for each dimension, 
+The compact set of grade-discriminative features provides an
+empirical account of how NCERT text complexity develops across grades. We further show
+the same scale calibrates to a different board with a two-parameter mapping.
+
+\item \textbf{Teacher-in-the-loop re-leveling interface.} The per-dimension
+features become edit levers in an interface that scores a passage against the
+NCERT band of a target grade, localises out-of-band spans by token-level
+highlighting, and proposes constrained, dimension-targeted edits. %that are re-scored by the same pipeline. 
+We report interviews with suitable experts on the utility of the interface.
+\end{enumerate}
+
+% \paragraph{Roadmap.}  \S~\ref{sec:related} situates the workwithin prior literature. \S~\ref{sec:dataset} describes the NCERT and Telangana corpora.sec.~\ref{sec:preprocessing} details data extraction, cleaning, andnormalisation.  sec.~\ref{sec:features} introduces the ten-dimension feature taxonomy; a complete taxonomic table appears in Appendix~\ref{app:feature-table}.  Section\ref{sec:model} covers the nested cross-validation protocol, three-stage feature selection, hyperparameter tuning, ensembling, baselines, cross-board generalisation, and evaluation metrics.  Sections on observations, results, and conclusions are deferred to a later draft.
+
+%------------------------------------------------------
+%--------------------New Section-----------------------
+%------------------------------------------------------
+
+
+
+\section{Related Work}
+\label{sec:related}
+\begin{comment}
+\paragraph{Classical and feature-based ARA.}
+Classical readability formulas (Flesch Reading Ease, Flesch--Kincaid, SMOG,
+ARI, Coleman--Liau, Dale--Chall, Linsear Write, Gunning Fog) reduce text
+difficulty to two surface signals, average sentence length and a
+word-difficulty proxy (syllable count, character
+count, or proportion of ``hard'' words).  
+\end{comment}
+
+%In structured curricula such as NCERT these signals already account for a large share of grade variance, but the formulas are inter-correlated, were validated on American adult populations, and cannot represent morphology, discourse, or coherence
+%\citep{benjamin2012reviewreadability,crossley2024constructs,vajjala2012l2,grasser2004cohmetrix}.  
+%We retain them as Dimension D10 to quantify the marginal value of richer inventories.  Beyond formulas,\citet{feng2010phd} establishes the modern feature-engineering paradigm.
+
+% \citet{vajjala2012l2} import morphosyntactic markers from second-language acquisition (T-unit length, clauses per T-unit, subordination ratio, dependency distance) a setting that matches our Indian L2 context, and \citet{hancke2012german} extend the same logic to morphologically rich German, motivating our D2.
+
+\paragraph{Neural, hybrid, and feature-based ARA.} \citet{lee2021pushing} combine handcrafted features with transformer encoders and report a clear dataset-size effect: hybrids dominate on larger corpora, while on their smallest ($n{\approx}300$) tree ensembles over linguistic features outperform fine-tuned transformers. \citet{zeng2024interpretara} and \citet{wilkens2024hybrid} push hybrid performance further, the latter characterising linguistic features and transformer representations as \emph{complementary} rather than competing, each supplying a signal the other misses. Our results are consistent with this picture (sec.~\ref{sec:classification}): the hybrid baselines are the strongest systems we evaluate, and their margin over their own encoders comes from the linguistic side of the combination. What these systems do not provide is an account of \emph{which} construct places a text at a grade, expressed in terms a teacher can edit. That is the requirement our pipeline is built around: every feature is traceable to a cognitive or SLA primitive, so a passage can be described as ``morphological load one grade above target, vocabulary one grade below'' rather than as a softmax.
+
+\paragraph{Feature-based pipelines.} Our pipeline follows the established
+feature-engineering paradigm \citep{feng2010phd,deutsch2020linguistic}: a large
+inventory of linguistic features, feature selection, and classical learners.
+Aggregator toolkits such as FABRA \citep{wilkens2022fabra} likewise organise
+features into linguistically motivated families. Two things distinguish our use
+of that paradigm. Features are selected against a curriculum-defined ordinal
+scale (NCERT grades 2--8) rather than generic difficulty labels, and selection
+doubles as an interface-design step, since the per-dimension survivors become
+the radar axes and highlight layers of the teacher-facing re-leveling interface
+(sec.~\ref{sec:dashboard}).
+
+
+\paragraph{Text-complexity visualisation.} Multi-dimensional complexity
+visualisation is not new: \citet{santini2020visualizing} render facet
+profiles of texts across registers, and T.E.R.A.\ surfaces Coh-Metrix
+easability components \citep{mcnamara2013tera}. These systems are
+\emph{descriptive}: they display the profile of an existing text. Our interface embeds the same visual vocabulary in a \emph{prescriptive}
+curation loop: profiles are anchored to the NCERT band of a
+teacher-chosen target grade, token-level highlights localise the spans
+that push an axis out of band, and each edit-and-rescore pass overlays
+the previous profile so the joint effect of edits is visible across all dimensions (sec.~\ref{sec:dashboard}).
+
+
+% \paragraph{Multi-dimensional and cognitive foundations.}
+% Coh-Metrix \citep{grasser2004cohmetrix,mcnamara2014cohmetrixbook}
+% operationalizes a multi-level comprehension framework (Surface Code,
+% Textbase, Situation Model, Rhetorical Structure, Pragmatics) via
+% $\sim\!106$ indices and derives the Text Easability principal components
+% used in T.E.R.A.\ \citep{mcnamara2013tera}.  Its \emph{reverse cohesion
+% effect}---high cohesion helps low-grade readers but hinders high-grade
+% inference \citep{mcnamara2014cohmetrixbook}, is precisely the kind of
+% non-monotonicity a scalar score cannot represent, and motivates our
+% dimension-level levelling interface. The Common Core
+% three-lens model \citep{nelson2012ccssreadability} is the closest
+% pedagogical analogue to our taxonomy, and \citet{barzilay2008entitygrid}
+% provide the canonical entity-grid reference for D8.  Our sub-word and
+% phonology features (D1.4) draw on the dual-route model
+% \citep{coltheart2001drc,seidenberg1989connectionist} and expectation-based
+% comprehension \citep{levy2008surprisal,gibson2000dlt,roark2009incremental};
+% D3 uses Age of acquisition and concreteness norms from \citet{kuperman2012aoa} and \citet{brysbaert2014concreteness}, with MRC norms via Coh-Metrix. Developmental motivation for cross-grade feature growth comes from \citet{scarborough2001rope}, \citet{chall1983stages}, and
+% \citet{elman1993small}.
+
+\paragraph{Readability for Indian and L2 contexts.}
+%\citet{misquittaghosh2019cbm} and %\citet{saha2021orftext} motivate the
+%ORF-passage design use case in India; \citet{ryu2018koreanenglish}
+%offers an L2 view in the context of English in Korea. 
+\citet{singh2025ncert6} show that NCERT textbook revisions shift complexity
+profiles in measurable ways, indirect support for the claim that NCERT encodes
+a computable progression. \citet{gupta2014expectations} examines NCERT
+primary-grade texts with classical formulae and reports that formula-implied
+grade levels mismatch the intended NCERT placement, in many cases by several
+grades, whose validation norms are American-adult populations
+\citep{kincaid1975fkfog}. Corpus-linguistic work points the same way from the
+vocabulary side: \citet{kumar2025phrasal} map NCERT English textbooks
+against large reference corpora and find their lexical selection to be
+editorially rather than corpus-driven, diverging measurably from
+general-English usage. Both results support the same conclusion, that NCERT
+placement is its own scale and has to be learned from NCERT data rather than
+imported.
+\begin{comment}
+\textcolor{blue}{\paragraph{Datasets, cross-corpus calibration, and explainability.}
+WE CAN REFER to these in place as needed; no separate section.
+\citet{xia2016readability} introduce the score-to-level mapping framework that we adopt for NCERT to Telangana calibration. \citet{khosravi2022xaied} show that teachers consistently prefer dimension-level XAI feedback over black-box predictions, and that radar plots are effective; our levelling interface follows this prescription.}
+%, with \citet{menon2019lfgr}'s levelling framework as the non-computational multi-dimensional analogue against which our taxonomy is validated.
+\end{comment}
+
+%------------------------------------------------------
+%--------------------Dataset---------------------------
+%------------------------------------------------------
+
+
+\section{Dataset}
+\label{sec:dataset}
+
+% --- 3.1 ------------------------------------------------------------------
+\subsection{NCERT English Story Corpus}
+\label{sec:dataset-ncert}
+Our primary corpus consists of NCERT English-literature story texts from
+Grades 2--8 (both inclusive), spanning the current NCERT editions,
+selected earlier English-language editions, and official supplementary
+readers. We extract $172$ story texts in total. The grade-wise
+distribution is shown in Table~\ref{tab:ncert-stats}. The dataset is
+small but covers all seven grades roughly uniformly. The texts were collected from publicly accessible educational sources,
+including the official NCERT repository, Internet Archive, and the Azim
+Premji University Schoolbooks Archive
+\citep{ncert_repository,internet_archive,azim_premji_archive}.
+%Table~\ref{tab:ncert-books} in Appendix~\ref{app:b} lists the representative NCERT textbooks and supplementary readers used for dataset construction.
+
+%We restrict the corpus to literature texts because NCERT's English literature stream forms one of the most consistently structured narrative corpora spanning primary and middle-school grade levels.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Grade & $n$ & Mean WC & Min WC & Max WC \\
+\midrule
+2 & 26 & 222.7 & 51 & 625 \\
+3 & 19 & 361.3 & 227 & 515 \\
+4 & 21 & 440.4 & 207 & 875 \\
+5 & 27 & 554.4 & 263 & 1016 \\
+6 & 27 & 885.8 & 406 & 2254 \\
+7 & 26 & 1519.8 & 609 & 2741 \\
+8 & 26 & 1734.2 & 924 & 2956 \\
+\midrule
+All & 172 & 845.3 & 51 & 2956 \\
+\bottomrule
+\end{tabular}
+\caption{NCERT English-literature story corpus statistics
+($n{=}172$ retained for modelling).  \emph{WC}~=~word count.  The
+order-of-magnitude growth in mean text length across grades is addressed
+in sec.~\ref{sec:preprocessing-norm}. 
+Appendix~\ref{app:b} (Table~\ref{tab:ncert-books}) lists the representative NCERT
+textbooks and supplementary readers used for dataset construction.}
+\label{tab:ncert-stats}
+\end{table}
+
+%\paragraph{Genre selection.}  
+We exclude poems and dialogue-based chapters. Poems exhibit markedly different surface and discourse statistics. %(line-broken structure, deliberate metrical and phonological irregularity, non-clausal sentence boundaries). %that introduce a confound when sentence and clause counts are treated as fundamental units; pooling them with prose artificially inflates the variance of D1 and D4 features at lower grades and suppresses cohesion signals in D6/D7.  
+Dialogue chapters similarly violate the prose-paragraph assumptions of Coh-Metrix (referential chains across speaker turns differ from cross-sentence chains in narrative). We therefore restrict the corpus to narrative prose. Table~\ref{tab:ncert-stats} shows a roughly uniform grade distribution of texts but with a wide range of word lengths as expected from the differing grade levels.
+
+
+%\paragraph{Class imbalance.}  Although Table~\ref{tab:ncert-stats} shows a roughly uniform grade distribution, mild residual imbalance remains across folds at the small dataset size, and we address it at three levels in sec.~\ref{sec:preprocessing-imbalance}.
+
+
+% --- 3.2 ------------------------------------------------------------------
+\subsection{Telangana State-Board Corpus}
+\label{sec:dataset-telangana}
+
+To test model generalization, we collected $\sim 70$ English-literature story texts from a different school board. Textbooks
+(Grades 2--8) from the Telangana State Council of Educational Research and
+Training (SCERT) repository\cite{scert2026}
+%, were processed through the same pipeline. The textbooks were obtained 
+served as a held-out cross-board test set for the
+NCERT-trained classifier. Both corpora are extracted from their source PDFs
+through the same cleaning pipeline, described in Appendix~\ref{app:preproc}.
+
+% \subsection{Release} We plan to release the combined NCERT~+~Telangana corpus on paper acceptance, together with our pipelines and models. We will redistribute \emph{transformed} (cleaned, story-segmented) text, attribute each excerpt to its source textbook. We also intend to release a github repository with our models and pipelines for reproducibility.
+
+% --- 3.3 ------------------------------------------------------------------
+% \subsection{Full-Story Modelling and Length Variance}
+% \label{sec:dataset-fulltext}
+
+% NCERT story length grows by an order of magnitude from Grade~2 to Grade~8 (Table~\ref{tab:ncert-stats}).  We model the full story rather than a length-truncated excerpt, for two reasons.  First, a number of our higher-order features- entity-grid transitions \citep{barzilay2008entitygrid}, topic-model distributions (LingFeat Wikipedia/WeeBit/OneStopEnglish LDA), and longer-range cohesion indices, require enough text to produce stable estimates.  Truncating to a fixed window would systematically degrade exactly the discourse-level signals that motivate dimensions D6--D8. Second, we explicitly exclude features whose value is a monotone function of total word count: all raw counts are converted to per-100-word densities and length-dependent estimators (TTR variants, MTLD, etc.) are either selected from length-corrected toolkit implementations or excluded. \textit{Aptness and limitation.}  Per-100-word density removes first-order  length confounds, but does not fully neutralise the fact that \emph{variance} in cohesion- and entity-based statistics shrinks with length (longer texts give more stable estimates). This is an honest limitation.
+ 
+% Otherwise, we can do-  
+% length-controlled subset of stories is bootstrap-truncated to a common window (e.g.\ 200 words) and the same pipeline is re-run, to verify that our dimension orderings and per-dimension predictiveness are robust.  An alternative is to fit each feature's null distribution conditional on text length and report a length-residualised value.
+
+% --- 3.4 ------------------------------------------------------------------
+\begin{comment}
+\subsection{Release}
+\label{sec:dataset-release}
+MENTION LATER
+We will release the combined NCERT~+~Telangana corpus together. Both NCERT and Telangana state-board textbooks are publicly available online; we redistribute only \emph{transformed} (cleaned, story-segmented) text, attribute each excerpt to its source textbook (board, grade, chapter). To our knowledge this is the first NCERT-calibrated readability dataset published with full feature inventories.
+\end{comment}
+
+%------------------------------------------------------
+%--------------------Data Pre-Processing---------------
+%------------------------------------------------------
+\begin{comment}
+\section{Data Pre-processing}
+\label{sec:preprocessing}
+
+% --- 4.1 ------------------------------------------------------------------
+% \subsection{Extraction Pipeline}
+% \label{sec:preprocessing-extract}
+
+Stories are extracted from our textbook corpora's source PDFs by retaining only the prose chapters, removing page numbers, headers, footers, glossaries, and table-of-contents fragments, normalising text to UTF-8 and ASCII-safe characters, and applying a final regex pass to collapse whitespace, restore paragraph breaks, and resolve line-wrap hyphenation.  %Every story is then manually verified to catch residual artefacts that survive automation, since cohesion and discourse indices are sensitive to even small structural noise.
+
+\end{comment}
+
+
+% --- 4.2 ------------------------------------------------------------------
+
+
+
+% --- 4.3 ------------------------------------------------------------------
+% \subsection{Class Imbalance}
+% \label{sec:preprocessing-imbalance}
+% We address imbalance at three levels. \textbf{(1) Stratified folds:} both outer and inner CV folds are stratified on the grade label, ensuring every grade is represented in every split. \textbf{(2) Ordinal-aware scoring:} QWK \citep{cohen1968qwk,basem2025barec} penalises minority-grade misclassifications in proportion to error distance, making it inherently more sensitive to under-represented classes than flat accuracy. \textbf{(3) Class-balanced training:} Random Forest is trained with \texttt{class\_weight=`balanced'}, weighting samples inversely proportional to class frequency.
+%------------------------------------------------------
+%--------------------Feature Extraction----------------
+%------------------------------------------------------
+
+
+\section{Feature Extraction}
+\label{sec:features}
+
+We organize candidate features into a 10-dimension taxonomy across 4
+macro-tiers (see Table~\ref{tab:taxonomy-summary}) based on their distinctive linguistic and cognitive bases. D10, however, is constructed to accommodate the traditional formulas as features and therefore has stronger overlaps with the first two tiers. The taxonomy is grounded 
+in (i)~the dual-route and connectionist models of word recognition
+\citep{seidenberg1989connectionist,coltheart2001drc}, (ii)~Scarborough's
+reading rope \citep{scarborough2001rope} and Chall's stages
+\citep{chall1983stages}, (iii)~the SLA literature
+\citep{vajjala2012l2}, and (iv)~the multi-level
+comprehension framework of Coh-Metrix
+\citep{grasser2004cohmetrix,mcnamara2014cohmetrixbook}.  A complete
+sub-dimension table including the toolkit used for each is given in
+Appendix~\ref{app:c}.
+%; this section provides only a high-level view.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lp{2.3in}}
+\toprule
+Dim. & What it captures \\
+\midrule
+\multicolumn{2}{l}{\textit{Macro-Tier A: Word and morphology}} \\
+D1 & \textbf{Surface and phonological depth}: word and subword counts, GPC regularity, reading time, character surprisal. \\
+D2 & \textbf{Morphological complexity}: morpheme counts, derivational/inflectional MCI, compound words, root-morpheme profiles. \\
+D3 & \textbf{Lexical sophistication}: word frequency zipf, age of acquisition, lexical surprisal, word specificity, top 5k vocab band coverage, orthographic neighbourhood density. \\
+\midrule
+\multicolumn{2}{l}{\textit{Macro-Tier B: Syntax and sentence}} \\
+D4 & \textbf{Syntactic complexity}: parse-tree structure, clause structure, phrasal complexity, syntactic-pattern density, sentence length. \\
+D5 & \textbf{Grammatical density and diversity}: POS counts and densities, POS variation, pronoun typology. \\
+\midrule
+\multicolumn{2}{l}{\textit{Macro-Tier C: Discourse}} \\
+D6 & \textbf{Textual cohesion}: binary/proportional referential overlap, connective devices, entity density. \\
+D7 & \textbf{Semantic coherence}: LSA overlap, situation-model causal/intentional/temporal indices, verb-event coherence, TTR variants. \\
+D8 & \textbf{Discourse structure}: entity-grid transitions, local coherence, topic-model distributions, Indian corpus topic modeling. \\
+D9 & \textbf{Semantics and pragmatics}:  figurative language, narrative structure, tense, formality, pragmatic inference load. \\
+\midrule
+\multicolumn{2}{l}{\textit{Macro-Tier D: Standard formulae}} \\
+D10 & \textbf{Standard formulae}: Flesch, Flesch--Kincaid, SMOG, ARI, Coleman--Liau, Dale--Chall, Linsear Write, Gunning Fog. \\
+\bottomrule
+\end{tabular}
+\caption{High-level view of the ten dimensions.  See
+Appendix~\ref{app:c} for the sub-dimension breakdown, representative concepts per sub-dimension, and the toolkit used.}
+\label{tab:taxonomy-summary}
+\end{table}
+
+% --- 5.1 ------------------------------------------------------------------
+
+\subsection{Toolkits}
+\label{sec:features-toolkits}
+
+We compute features using six primary toolkits- LFTK \citep{lftk2023}, textstat \citep{textstat}, LingFeat \citep{lee2021pushing,lingfeat}, Coh-Metrix \citep{grasser2004cohmetrix,mcnamara2014cohmetrixbook}, TAALES 2.0 \citep{kyle2015lexical,kyle2018taales} and TAMMI 2.0  \citep{crossley2024tammi}.
+
+
+
+\paragraph{A British-English anchor.}
+Indian school English follows British norms in spelling, syntax models,
+and lexical convention, and NCERT readers are written accordingly; corpus
+studies of these textbooks accordingly evaluate them against British reference
+corpora \citep{kumar2025phrasal}. Our corpus-conditioned features are
+anchored the same way. Grapheme-to-phoneme conversion uses espeak-ng
+\citep{espeakng} with the \texttt{en-gb} voice, syllabification uses British
+hyphenation patterns, letter-level surprisal is estimated from a British
+literary corpus \citep{projectgutenberg}, and collocational strength draws on
+British National Corpus norms \citep{bnc2007}. American-normed conditioning
+would misestimate exactly the decoding layer that dominates difficulty at the
+earliest grades.
+
+\paragraph{Surface, phonological, and orthographic (D1).}
+Following \citet{pinney-etal-2024-incorporating}, who show that phonological
+and orthographic properties contribute meaningful and complementary signal to
+readability assessment, these features capture the decoding layer of reading,
+that is, how readily a reader maps written letters to sounds.
+
+\paragraph{Lexical sophistication (D3).}
+These features capture how rare and unpredictable a text's words are, via
+frequency statistics, word surprisal \citep{levy2008surprisal}, and
+orthographic neighbourhood density \citep{coltheart1977n}. In the absence of India-specific data, the Oxford 5000
+\citep{oxford5000} and Dale--Chall 3000 lists serve as general-English
+difficulty anchors; grade calibration itself comes from training on
+NCERT-labelled texts, not from the lists.
+
+\paragraph{Indian context}
+Lower-grade texts are British-English in form even where their characters and
+settings are Indian, so the decoding and lexical layers need no Indian
+conditioning. Content is different, and its role grows with grade: as texts
+turn expository and topical, the world knowledge a text presumes becomes part
+of its difficulty. We therefore condition the discourse layer on Indian
+content, with topic distributions from LDA models trained on 10{,}000
+India-related English Wikipedia articles \citep{bhasha-wiki-indic} (D8) and a
+cultural-entity density measure over the same lexicon (D9). That lexicon also
+lets the interface exempt Indian-origin words from US/UK-normed difficulty
+flagging, so that \emph{panchayat} is not reported to a teacher as a hard word
+(Fig.~\ref{fig:app-lexical-panel}).
+
+Custom features are implemented with spaCy \citep{spacy} and NLTK
+\citep{nltk}; D9 additionally covers figurative language, narrative structure,
+tense and register, and pragmatic inference load. %Appendix~\ref{app:c} gives the full inventory.
+
+
+
+
+
+\paragraph{Per-100-word density rescaling.}
+\label{sec:preprocessing-norm}
+Raw count features (token counts, syllable counts, entity counts, etc.)\ are divided by total word count and expressed per 100 words \citep{heilman2007readability,feng2010phd}. Without this rescaling, the order-of-magnitude growth in text length across grades (Table~\ref{tab:ncert-stats}) would alone drive a classifier, masking the linguistic signals of interest.Features already expressed as averages, standard deviations, or incidence rates are excluded to prevent double-normalisation.
+
+
+% --- 5.2 ------------------------------------------------------------------
+% \subsection{From a Large Inventory to a Compact Feature Set}
+% \label{sec:features-reduction}
+
+% The taxonomy gathers $\sim 500$ candidate features, but the feature set that is actually fed to any classifier is much smaller.  The three-stage selection pipeline of sec.~\ref{sec:model-fs} is run independently within each outer cross-validation fold and \emph{per base model}.  In practice: Stage~1's univariate filter and Pearson de-duplication remove the bulk of the inventory; Stage~2's within-dimension RFECV further reduces each dimension to its strongest features; Stage~3 then pools and re-runs RFECV across all dimensions.  For linear base models (ElasticNet, Ridge), the resulting selected feature count is small relative to the training-fold size, typically far below the conventional one-in-ten ratio.  For Random Forest the resulting set is somewhat larger because tree ensembles are robust to mild over-specification. The pipeline does not impose a hard external cap on the number of features (Stage 3 selects by argmax of the inner-CV QWK curve); the regime emerges from the data, and the resulting final feature subsets are bounded by the inductive bias of each base model.
+
+
+
+%------------------------------------------------------
+%--------------------Model and Metrics-----------------
+%------------------------------------------------------
+
+\section{Model and Metrics}
+\label{sec:model}
+
+%We train a Random Forest Classifier on our NCERT dataset using features obtained from a 
+We employ a feature selection pipeline closely following standard feature-based linguistic classification frameworks. A large set of linguistic features is extracted and feature selection applied separately per dimension before a final stage of feature selection across dimensions. This ensures that every dimension has an equal opportunity for representation by preventing larger dimensions from dominating or crowding out smaller but potentially informative ones \cite{saburao2021grouped}.  We note that in the present context, this process is critical to retaining features that enable meaningful user controls in the text adaptation across distinct attributes. The details of the stage-wise feature selection and subsequent classifier training via nested cross-validation are provided in Appendix ~\ref{app:d}-~\ref{app:e}.
+
+% Elasticnet??
+
+%We train Random Forest Classifier on our NCERT dataset using features obtained after the feature selection process sec.~\ref{sec:model-fs} following a nested cross-validation protocol sec.~\ref{sec:model-cv}. 
+
+\begin{comment}
+
+
+
+% --- 6.1 ------------------------------------------------------------------
+\subsection{Nested Cross-Validation Protocol}
+\label{sec:model-cv}
+We follow a nested cross-validation design, explained in Appendix ~\ref{app:d}. The outer loop partitions all $n{=}172$ texts into 5 stratified folds; each iteration holds out one fold for final evaluation and trains on the remaining four (${\approx}137$ samples). The inner loop further splits each outer-train set into 4 stratified folds, used exclusively for feature selection (Stages 2--3) and hyperparameter search. The full feature selection pipeline is illustrated in Appendix~\ref{app:e}.
+% --- 6.2 ------------------------------------------------------------------
+\subsection{Three-Stage Hybrid Feature Selection}
+\label{sec:model-fs}
+Features missing more than 20 percent of values, with near-zero variance, or exact duplicates are removed as a preprocessing step, using no label information.
+We use QWK (refer to sec.~\ref{sec:model-metrics})  as the scoring metric for all wrapper steps. 
+ The staged grouping by linguistic dimension adapts the grouped feature-elimination architecture of \citet{saburao2021grouped}, originally developed for acoustic-prosodic features in speech processing, to a text-readability setting, transferring only the abstract grouping principle. Running elimination within each dimension first (Stage~2) guarantees that every dimension enters the pooled stage represented by its own strongest features. Selection is confined to the outer-training fold throughout.
+
+\paragraph{Stage 1: Within-dimension univariate filter and Pearson de-duplication.}
+For each feature $f$ in a dimension $D \in \{D_1,\dots,D_{10}\}$, we compute \textit{Spearman's rank-correlation} $\rho(f, y)$ with the ordinal grade label $y$ on outer-train samples only, retaining $f$ if $|\rho| \geq 0.15$ and $p \leq 0.005$. Spearman is appropriate because labels are ordinal and many linguistic features are non-normal; the conservative $p$-threshold guards against false discoveries at the modest training-fold size ($n \approx 137$). Among survivors, from any pair $(f_i, f_j)$ with \textit{Pearson's Coefficient} $|r(f_i,f_j)| > 0.90$ we drop whichever has the smaller $|\rho(\cdot,y)|$, removing near-collinear features without inducing label leakage.
+
+\paragraph{Stage 2: Within-dimension RFECV.}
+For each dimension separately, we apply Recursive Feature Elimination with Cross-Validation 
+(\textsc{rfecv}; \citealt{scikit-learn}) using a 4-fold stratified inner CV, with the feature count selected by argmax of the inner-CV QWK curve. For the Random Forest classifier, feature importance is ranked by native \texttt{feature\_importances\_}. Keeping dimensions separate prevents those with many features from crowding out informative features in smaller ones, preserving linguistic diversity in the candidate pool.
+
+\paragraph{Stage 3: Cross-dimension RFECV.}
+All Stage-2 survivors are pooled and a final RFECV pass is run across dimensions jointly, again with argmax selection.
+\end{comment}
+% --- 6.3 ------------------------------------------------------------------
+\begin{comment}
+\subsection{Base Model and Hyperparameter Tuning}
+\label{sec:model-base}
+We use \textbf{Random Forest} \citep{breiman2001rf} as our primary classifier,  a non-linear ensemble that captures monotonic but non-linear feature--grade relationships and is robust to the moderately high-dimensional feature space produced by Stage 3. The hyperparameter grid searches over the number of trees \{200, 300, 500, 800\}, maximum depth \{None, 8\}, minimum samples per leaf \{2, 4\}, and maximum features per split \{\texttt{sqrt}, 0.5\}.
+ Configuration selection follows the 1-SE rule \citep{breiman1984cart}: among configurations within one standard error of the best inner-CV QWK, we select the most regularised. The selected configuration was consistent across all outer folds: \texttt{n\_estimators=200}, \texttt{max\_depth=8}, \texttt{min\_samples\_leaf=4}, \texttt{max\_features=sqrt}, \texttt{class\_weight=balanced}. The identical protocol applied to ElasticNet, which additionally fits ordinal thresholds on out-of-fold predictions to map continuous outputs to grade labels, is described in Appendix~\ref{app:elasticnet-tuning}.
+\end{comment}
+% --- 6.4 ------------------------------------------------------------------
+\subsection{Classifiers}
+\label{sec:model-perdim}
+We use \textbf{Random Forest} (RF) \citep{breiman2001rf} as our primary classifier,  a non-linear ensemble that captures monotonic but non-linear feature--grade relationships and is suitable for our moderately high-dimensional feature space. Hyperparameter optimisation is described in Appendix ~\ref{app:f}. 
+The identical protocol applied to ElasticNet, which additionally fits ordinal thresholds on out-of-fold predictions to map continuous outputs to grade labels, is described in Appendix~\ref{app:g}.
+
+In addition to the joint classifier, we train one classifier per~dimension post the initial feature pruning stage. Per-dimension classifiers serve two functions: (i)~the dimension-level grade scores in the levelling interface, and (ii)~interpretability diagnostics for the joint model. Each dimension is trained with the same nested-CV protocol and the same base models. A three-level classifier is additionally trained on the NCERT data, collapsing grades into the established reader categories: Early (G2--G4), Middle (G5--G6), and Advanced (G7--G8) \cite{cbsereadingmission} merging (G2) and Early (G3–4) since our corpus starts with Grade 2.
+
+% Discourse structure (D8, QWK = $0.88$) and grammatical features (D5, QWK = $0.87$) emerge as the strongest individual predictors of grade level, while morphological features (D2, QWK = $0.69$) are the weakest. Notably, every dimension achieves QWK $> 0.68$ in isolation, confirming that each linguistic dimension carries independent signal. Full per-dimension results are reported in Appendix~\ref{app:h}.
+
+%An important empirical claim of our framing (\ref{sec:intro}) is that each dimension's classifier independently achieves a grade-prediction accuracy comparable to the joint classifier; this is the formal expression of ``each dimension carries non-redundant signal''. The fact that dimensions are correlated does not weaken this claim: provided each dimension independently predicts grade, each can be acted upon by a teacher as a distinct lever. Per-dimension RFECV in Stage~2 explicitly preserves dimension representation in the joint model, so that the levelling interface scores and the joint score are methodologically consistent.
+
+
+% --- ------------------------------------------------------------------
+
+
+
+\subsection{Baselines}
+\label{sec:model-baselines}
+We compare against nine systems spanning four tiers. (B1)~\textbf{ZeroR}, the
+majority-class floor \citep{witten2016datamining}. (B2)~\textbf{FKGL-OrdFit},
+Flesch--Kincaid \citep{kincaid1975fkfog} mapped to NCERT grades through fitted
+ordinal thresholds \citep{mccullagh1980ordinal,pedregosa2012mord}, a calibrated
+single-feature ceiling. From \citet{lee2021pushing} we reproduce the three
+configurations they report for their smallest corpus, the one most comparable
+to ours: (B3)~\textbf{RoBERTa-base} fine-tuned on text alone,
+(B4)~\textbf{XGB+LingFeat T1} \citep{xgboost} over the 255-feature T1 set, and
+(B5)~\textbf{RoBERTa-RF-T1}, their strongest hybrid.We add four further systems that test whether stronger or more recent neural methods perform better at this corpus size. (B6)~\textbf{RoBERTa-OLL}
+replaces cross-entropy with the ordinal log-loss of \citet{castagnos2022oll},
+penalising predictions by their distance from the true grade.
+(B7)~\textbf{ModernBERT-base} \citep{warner2024modernbert} is a more recent
+encoder with stronger pretraining than RoBERTa. (B8)~\textbf{ModernBERT-RF-T1}
+substitutes that encoder into the hybrid design of B5.
+(B9)~\textbf{Gemma-3-4B-it} \citep{gemmateam2025gemma3}, a modern LLM, is prompted with
+$k \in \{0,1,3,7\}$ demonstrations, taken only from the training stories of
+each fold. 
+All nine are
+evaluated on the same five outer folds as our models; configurations are in
+Appendix~\ref{app:h}.
+
+
+% --- 6.7 ------------------------------------------------------------------
+
+
+
+
+\subsection{Calibrating to Another School Board} \label{sec:model-generalisation} It is well known that boards differ in where they place comparable material: the same text can sit a grade or more apart across curricula, and attainment varies further across urban and rural contexts. A model trained on one board should therefore not be expected to transfer exactly, and treating that gap as failure misreads the problem. We instead ask whether the NCERT-referenced scale is \emph{portable}: whether a second board's grades can be recovered from NCERT-referenced scores by a low-parameter mapping fitted on a small labelled sample. If so, a board adopting the system needs a modest calibration set rather than a new corpus, new feature engineering, and a retrained model. We evaluate this on Telangana State Board texts (Table~\ref{tab:telangana-stats}) in two settings: (M1) naive transfer, and (M2) a score-to-level mapping following \citet{xia2016readability}, in which the expected-grade score $\sum_g g\,P(g)$ is regressed onto the target board's labels under 5-fold stratified cross-validation on that board's data alone.
+
+
+
+
+
+
+
+% --- 6.8 ------------------------------------------------------------------
+
+\subsection{Evaluation Metrics}
+\label{sec:model-metrics}
+We report three complementary metrics. \textbf{Accuracy} (Acc) is the most widely used metric in the readability literature. \textbf{One-off accuracy} ($\text{Acc}_{\pm 1}$), the proportion of texts with $|\hat g - g| \leq 1$, is meaningful here because adjacent grade boundaries are pedagogically soft: a Grade-5 story can suit an advanced Grade-4 reader. \textbf{Quadratic Weighted Kappa} (QWK) \citep{cohen1968qwk} penalises predictions far from the truth more heavily than near misses and is the canonical metric for grade-prediction tasks \citep{basem2025barec}; it is the optimisation objective throughout the pipeline.
+% ===========================================================================
+\section{Results and Discussions}
+\label{sec:results}
+
+% \subsection{Classification Performance}
+% \label{sec:classification}
+
+% Table~\ref{tab:main-results} reports grade prediction performance (across the 7 grades) of all baseline systems on the NCERT corpus, comparing with that of our RF model under identical train-test settings. We also separately report the performance of a 3-level Random Forest classifier for a rank-correlation analysis with the publicly available One-Stop English dataset see \S~\ref{sec:rank-correlation} 
+% % The within-1 accuracy (W$\pm$1) is the most informative metric for this ordinal seven-grade task: adjacent grades are linguistically close, so an off-by-one prediction is near-correct in practice. Both our models place over 91\% of predictions within one grade .
+
+% Among baselines, the majority-class predictor (B1) sets the chance floor (Acc $\approx 1/7$, QWK $0.00$). The calibrated formula (B2) reaches QWK $0.44$, showing surface readability indices carry real but coarse grade signal. Fine-tuned RoBERTa on raw text (B3) underperforms (QWK $0.25$). A few hundred documents per fold are too few to learn a stable ordinal mapping, confirmed by the large fold variance. The feature-augmented baselines (B4, B5) recover most of this gap (QWK $0.86$, $0.89$), confirming that explicit linguistic features are a better choice for accurate grade prediction at this data scale.
+
+% Our models surpass all baselines on every metric. ElasticNet and RF reach QWK $0.95$ and $0.91$ respectively, beating the strongest baseline (B5, $0.89$) while using interpretable features alone, and improved accuracy to $0.47$ and $0.48$ (vs. $0.42$). All operate far above the B1 chance floor, isolating the contribution of our approach.
+\subsection{Classification Performance}
+\label{sec:classification}
+
+Table~\ref{tab:main-results} reports the 7-way grade prediction for all
+baselines and our models under the same train-test splits. The majority-class predictor
+(B1) fixes the floor, and the calibrated formula (B2, QWK $0.60$) shows that
+surface indices carry real but coarse grade signal. Fine-tuned RoBERTa on raw
+text (B3) is the weakest learned system  with extreme fold variance
+: 172 texts over seven ordinal classes leave roughly twenty training
+documents per grade per fold, too few to fit a stable ordinal mapping.The ordinal log-loss (B6) reaches QWK~$0.85$ and ModernBERT (B7) $0.89$, both
+well above B3, though each also differs from it in training budget and embedding
+trainability (Appendix~\ref{app:h}). Prompting an instruction-tuned
+LLM (B9) is competitive only in the ordinal metrics and only with
+demonstrations, peaking at QWK~$0.81$ at $k{=}7$ while exact accuracy stays
+near $0.33$.
+
+Adding linguistic features to any of these produces the strongest systems in
+the table: B4 reaches QWK~$0.86$ from features alone, and the two hybrids reach
+$0.90$ (B5) and $0.89$ (B8). Our interpretable models sit in the same band,
+ElasticNet at QWK~$0.92$ and Random Forest at $0.90$, with the best exact
+accuracy overall ($0.48$). Differences of this size lie within per-fold standard deviations, so
+we read the table as parity among the leading systems at this corpus size
+rather than as a ranking. Two effects are consistent across the table. First, a trained neural
+encoder is competitive on the ordinal metrics using raw text alone (i.e. no handcrafted features input): B7 reaches
+QWK~$0.89$, matching the feature-based hybrids. B3's much weaker score is not
+evidence against neural methods, but a property of the low-resource setting we
+reproduce, which is unstable at this corpus size and predicts a single grade on
+some folds, hence its standard deviation of $0.31$. Second, adding linguistic
+features to a fixed encoder helps a little: B7 and B8 use the same encoder, and
+within-one accuracy rises from $0.90$ to $0.92$, though QWK barely moves and
+exact accuracy stays at $0.42$.
+No system in the table improves exact accuracy.Four feature-space oversampling variants were also evaluated
+under the same nested protocol and none improved on class weighting alone
+(Appendix~\ref{app:m}).
+%  We attribute this ceiling to the difficulty of seven-way grade
+% labels on 172 texts rather than to any one model class.
+
+On the 3-way classification corresponding to reader categories, we report accuracy of $0.85$. The 3-way grouped NCERT trained classifier was next applied on the One-Stop English corpus \citep{vajjala-lucic-2018-onestopenglish} to evaluate whether the model's predicted readability scores align with the corpus's known difficulty ordering. A Spearman's $\rho = 0.77$ was obtained indicating strong rank correlation. 
+
+An analysis of prediction errors in 7-way grade classification with our Random Forest model revealed that the largest error was +/- 2 grades. Further these errors were restricted to Grades 6-8 where boundaries are least separable. The lower grades exhibited lower prediction errors. The full confusion matrix appears in Appendix~\ref{app:l}.
+
+%We adopt the interpretable side of this parity deliberately. A hybrid's softmax cannot tell a teacher which construct places a text at a grade, while our  per-dimension structure that makes for the linguistic interpretability is precisely what the re-leveling interface (sec.~\ref{sec:dashboard}) consumes.
+
+\subsection{Per Dimension Evaluation}
+\label{sec:perdim}
+To further understand the contribution of individual linguistic dimensions, Table~\ref{tab:per-dim} reports per-dimension RF classifier performance. %trained exclusively on Stage-2 features. 
+%Dimensions D8 and D1 achieve the highest QWK ($0.88$), closely matching the full RF model ($0.90$), despite using far fewer features ($\sim$13 and $\sim$9 respectively). Notably, 
+We note that every dimension achieves QWK $> 0.68$ in isolation, confirming that each linguistic dimension carries useful cues to text readability by itself. A hybrid's softmax
+cannot tell a teacher which construct places a text at a grade, while our 
+per-dimension structure that makes for the linguistic interpretability is
+precisely what the re-leveling interface (sec.~\ref{sec:dashboard}) consumes.
+%We examine the utility of this next by way of deriving the dominant characteristics of NCERT grade transitions.
+
+%\subsection{Dimensional transitions across grades}
+%\label{sec:transfer}
+%\paragraph{Each dimension is independently informative.}
+
+\paragraph{Grade-to-grade transitions} Collapsing each dimension's CV-stable features to a composite score and computing Cohen's $d$ \cite{cohen1988} between consecutive grade pairs yields findings as below (full effect-size matrix and procedure in Appendix~\ref{app:i}).
+%10$\times$6 effect-size matrix of Figure~\ref{fig:cohens-d} (Appendix~\ref{app:i}, which also gives the procedure in full). Three findings stand out. 
+First, grammatical density (D5: $d=+1.40$) and syntactic complexity (D4: $d=+1.04$) dominate the earliest transitions (G2$\rightarrow$3, G3$\rightarrow$4), followed by lexical sophistication (D3: $d=+1.28$) and surface word-level growth (D1: $d=+1.05$) at mid-grades consistent with the NCERT \cite{ncert2006english} position that primary-stage language development proceeds from structural expansion to vocabulary enrichment. Second, upper-primary transitions are marked by sustained growth in discourse structure (D8: $d=+1.12$ at G5$\rightarrow$6) and peak textual cohesion (D6: $d=+0.90$ at G5$\rightarrow$6), while surface and lexical effects plateau. Third, and most strikingly, semantic coherence (D7) is the \emph{only} dimension negative across all transitions : higher-grade texts are measurably less locally coherent sentence-to-sentence, precisely because macro-level discourse scaffolding (D8) simultaneously increases a corpus-level signature of the later-stage goal of developing ``language into an instrument for abstract thought''
+\cite{ncert2006english}.
+
+
+
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{l@{\hskip 12pt}c@{\hskip 12pt}c@{\hskip 12pt}c}
+\toprule
+\textbf{Model (avg no. of features)} & \textbf{Acc} & \textbf{Acc$\pm$1} & \textbf{QWK} \\
+\midrule
+RF full ($\sim$81 features) & $0.48$ & $0.91$ & $0.90$ \\
+\midrule
+\multicolumn{4}{c}{\textbf{Per-Dimension RF Classifiers (Stage-2 Feats)}} \\
+\midrule
+D8 ($\sim$13 features) & $0.43$ & $0.89$ & $0.88$ \\
+D1 ($\sim$9  features)  & $0.43$ & $0.89$ & $0.88$ \\
+D10 ($\sim$6  features) & $0.41$ & $0.88$ & $0.87$ \\
+D5 ($\sim$24  features) & $0.39$ & $0.86$ & $0.86$ \\
+D7 ($\sim$5  features)  & $0.47$ & $0.86$ & $0.86$ \\
+D4 ($\sim$17  features) & $0.40$ & $0.76$ & $0.75$ \\
+D9 ($\sim$15  features) & $0.34$ & $0.74$ & $0.74$ \\
+D6 ($\sim$18  features) & $0.36$ & $0.76$ & $0.73$ \\
+D3 ($\sim$9  features)  & $0.38$ & $0.73$ & $0.72$ \\
+D2 ($\sim$11  features) & $0.31$ & $0.69$ & $0.69$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-dimension RF classifier results using Stage-2 features only, compared against the full RF model (The values reported here  are averaged over 5 folds). Dimensions D1--D10 are further elaborated in Table~\ref{tab:feature-taxonomy-full} in Appendix ~\ref{app:c} and the features appearing in all 5 folds  for the full RF classifier are highlighted there.}
+\label{tab:per-dim}
+\end{table}
+
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{System} & \textbf{Acc} & \textbf{Acc$\pm$1} & \textbf{QWK} \\
+\midrule
+\multicolumn{4}{l}{\textit{Trivial baselines}} \\
+B1: ZeroR
+  & $0.14_{\pm.00}$ & $0.45_{\pm.02}$ & $0.00_{\pm.00}$ \\
+B2: FKGL-OrdFit
+  & $0.24_{\pm.09}$ & $0.65_{\pm.08}$ & $0.60_{\pm.11}$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Reproduced from \citet{lee2021pushing}}} \\
+B3: RB-base*$^{\dagger}$
+  & $0.25_{\pm.08}$ & $0.59_{\pm.08}$ & $0.53_{\pm.31}$ \\
+B4: XGB + LingFeat T1
+  & $0.36_{\pm.07}$ & $0.87_{\pm.04}$ & $0.86_{\pm.04}$ \\
+B5: RB-RF-T1*$^{\dagger}$
+  & $0.40_{\pm.05}$ & $0.92_{\pm.03}$ & $0.90_{\pm.02}$ \\
+\midrule
+\multicolumn{4}{l}{\textit{More neural baselines}} \\
+B6: RB-base + OLL*
+  & $0.35_{\pm.06}$ & $0.90_{\pm.05}$ & $0.85_{\pm.01}$ \\
+B7: MB-base*
+  & $0.42_{\pm.08}$ & $0.90_{\pm.05}$ & $0.89_{\pm.03}$ \\
+B8: MB-RF-T1*
+  & $0.42_{\pm.13}$ & $0.92_{\pm.03}$ & $0.89_{\pm.03}$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Prompted LLM: Gemma-3-4B-it}} \\
+B9: 7-shot
+  & $0.33_{\pm.09}$ & $0.80_{\pm.10}$ & $0.81_{\pm.07}$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Our models}} \\
+ElasticNet
+  & $0.47_{\pm.08}$ & $\mathbf{0.95}_{\pm.04}$ & $\mathbf{0.92}_{\pm.01}$ \\
+Random Forest
+  & $\mathbf{0.48}_{\pm.09}$ & $0.91_{\pm.03}$ & $0.90_{\pm.02}$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Coarse-grained variant (3 classes)}} \\
+RF (Early / Mid. / Adv.)
+  & $0.85_{\pm.05}$ & $1.00_{\pm.00}$ & $0.89_{\pm.04}$ \\
+\bottomrule
+\end{tabular}
+\caption{Five-fold nested CV results on the 7-grade task; subscripts are standard deviations across outer folds. *Fine tuned transformers:*RB = RoBERTa-base, *MB = ModernBERT-base, OLL = ordinal log-loss, RF = Random Forest.. $^{\dagger}$Trained for 3 epochs see Appendix (~\ref{app:h}). T1 = All 255 features produced by the lingfeat library . The 3-class variant uses Early (G2--4) / Mid. (G5--6) / Adv. (G7--8) and is not comparable to the rows above.}
+\label{tab:main-results}
+\end{table}
+
+
+\subsection{Cross-Corpus Transferability}
+\label{sec:transfer}
+
+Naive transfer (M1) preserves the ordinal structure ($\text{QWK}=0.81$, $\text{Acc}_{\pm 1}=0.82$) while exact accuracy stays low ($0.42$): the NCERT-trained feature space ranks Telangana texts correctly but places them at systematically different grades. Fitting the two-parameter mapping (M2) on Telangana labels (plot in Appendix~\ref{app:j}) alone raises exact accuracy of the 7-way classification to $0.56$ and QWK to $0.89$ (Table \ref{tab:transfer}). It is encouraging that a different Indian board then needs only sufficient labelled texts to fit the mapping, not its own retrained model.
+
+%The gap between the boards is therefore an offset in grade placement rather than a difference in what makes their texts complex, which is the result that matters for deployment: a new board needs enough labelled texts to fit the mapping, not its own taxonomy, feature engineering, or retrained model.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{%
+  Random Forest (RF) transfer results: NCERT $\rightarrow$ Telangana.
+  Acc$\pm$1 = within-one-grade accuracy; QWK = quadratic weighted kappa.
+}
+\label{tab:transfer}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{Acc} & \textbf{   Acc$\pm$1} & \textbf{QWK} \\
+\midrule
+Naive transfer --- RF (argmax) & $0.42$ & $0.82$ & $0.81$ \\
+Linear regression mapping      & $\mathbf{0.56}$ & $\mathbf{0.90}$ & $\mathbf{0.89}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{comment}
+
+\subsection{\textit{Rank Correlation with One-Stop English}}
+
+    
+
+\label{sec:rank-correlation}
+
+As an additional probe of construct validity, we apply the NCERT-trained 3-level classifier  to the One-Stop English corpus \citep{vajjala-lucic-2018-onestopenglish} and evaluate whether the model's predicted readability scores align with the corpus's known difficulty ordering. For each of the 5 CV folds, the classifier produces a continuous score per text; these per-fold scores are averaged across folds to yield a single stable score per text, and Spearman's $\rho$ is then computed between these averaged scores and the One-Stop English difficulty ranks. The RF model achieves  $\rho = 0.78$, showing the NCERT-learned complexity ordering transfers to an independently annotated external corpus.
+\end{comment}
+% ===========================================================================
+% TODO (author): Expert evaluation subsection goes here.
+% The Limitations section already refers to \ref{sec:expert-eval}; until a
+% section carrying \label{sec:expert-eval} exists, that reference compiles
+% to "??".  Suggested skeleton:
+%
+% \subsection{Expert Evaluation}
+% \label{sec:expert-eval}
+% ...  Anonymity: describe participants by role only ("experienced
+% English-language curriculum developers and teacher educators"); do not name
+% the institution, department, or any individual.
+% ===========================================================================
+% ===========================================================================
+% \subsection{Error Analysis}
+% \label{sec:error-analysis}
+% Random Forest produces large errors ($|\hat{g} - g| = 2$) on only 8.7\% of stories (15/172); the remaining mistakes are off-by-one (43.0\%), consistent with the ordinal nature of grade prediction. No prediction is off by more than two grades. %, indicating that the model never violates the global ordinal structure even when wrong. 
+% Large errors are absent at the lowest grades (G2--G3: 0\%) and concentrate in G4--G8, peaking at G6. The single most frequent confusion is G6 $\rightarrow$ G8 (5 of the 15 large errors). This over-prediction reflects the plateau in measurable linguistic complexity across upper-grade texts, where boundaries are least separable, consistent with the small inter-grade effect sizes at the G6--G8 transitions above. The full confusion matrix and per-grade precision, recall, and F1 scores are in Appendix~\ref{app:k}.
+% \paragraph{Case study: G6 $\rightarrow$ G8 mis-prediction.}
+% Story~122 (true G6, predicted G8) illustrates the dominant G6$\rightarrow$G8 
+% confusion. Its reading time (\texttt{rt\_fast}, D1) lies more than $3\sigma$ 
+% above the G6 mean but within $1\sigma$ of the G8 mean, and its adjective 
+% variation (\texttt{root\_adj\_var}, D5) matches the G8 profile. Several 
+% referential-adequacy features (D8) further align this sixth-grade text with 
+% the G8 profile, leading the model to over-predict.
+
+% These are the same dimensions with the smallest G6--G8 separation in our dimensional analysis (sec.~\ref{sec:dimension}); large errors therefore tend to arise where the feature space is least discriminative.
+% ===========================================================================
+% \section{Levelling Interface}
+% \label{sec:dashboard}
+
+% \paragraph{Objective.}
+% The levelling interface turns the classifier and per-dimension analysis of
+% sec.~\ref{sec:model} into a curation tool. A teacher pastes a candidate
+% passage, typically supplementary material sourced outside the NCERT corpus,
+% picks a target grade, and adjusts the text along specific dimensions until it
+% sits inside the NCERT band for that grade. The deliverable is a guided
+% human-in-the-loop cycle over a transparent set of feature levers rather than a
+% single predicted grade. The axes exposed are the CV-stable survivors of the
+% selection pipeline that are also interpretable and localisable in the text, a
+% design consistent with \citet{khosravi2022xaied} and
+% \citet{santini2020visualizing}, who report that teachers prefer
+% dimension-level explanations to black-box predictions and that radar charts
+% are effective.
+
+% \paragraph{Description.}
+% Two coupled views implement the cycle (Fig.~\ref{fig:app-dashboard-ui}; full
+% walk-through in Appendix~\ref{app:n}). The \emph{scorecard} pane reports the
+% predicted and target grades and renders a radar in which every axis is mapped
+% into a common grade-equivalent space, so a single comparison answers how far
+% each dimension sits from target; the previous draft is retained as an overlay,
+% making the joint effect of an edit visible across all axes rather than only the
+% one the teacher intended to move. The \emph{annotated text} pane mirrors the
+% radar at token level, with per-dimension highlight layers that localise the
+% spans driving a given axis out of band. A  single visual comparison therefore answers ``how far is this dimension from target?''.
+
+\section{Levelling Interface}
+\label{sec:dashboard}
+
+\paragraph{Objective.}
+The levelling interface embeds the classifier and per-dimension analysis of
+sec.~\ref{sec:model} in a passage curation tool. A teacher pastes a candidate
+passage, typically supplementary material sourced outside the NCERT corpus,
+picks a target grade, and adjusts the text along specific dimensions until it
+sits inside the NCERT band for that grade. The deliverable is a guided
+human-in-the-loop cycle over a transparent set of feature levers rather than a
+single predicted grade. The axes exposed are the CV-stable survivors of the
+selection pipeline that are also interpretable and localizable in the text and sensitive to grade level changes, esp. at the lower end. This
+design is consistent with \citet{khosravi2022xaied} and
+\citet{santini2020visualizing}, who report that teachers prefer
+dimension-level explanations to black-box predictions and that radar charts
+are effective for visualizations.
+
+\paragraph{Description.}
+Two coupled views implement the cycle (Fig.~\ref{fig:app-dashboard-ui}; full
+walk-through in Appendix~\ref{app:n}). The \emph{scorecard} pane reports the
+predicted and target grades and renders a radar chart in which every axis is mapped
+into a common grade-equivalent space, so a single comparison answers how far
+each dimension sits from target; the previous draft is retained as an overlay,
+making the joint effect of an edit visible across all axes rather than only the
+one the teacher intended to move. The \emph{annotated text} pane mirrors the
+radar at token level, with per-dimension highlight layers that localise the
+spans driving a given axis out of band.
+
+\paragraph{Constrained edit suggestions.}
+Localising an out-of-band span tells a teacher where in the text it would be most effective to edit in order to achieve the grade-appropriate linguistic properties. Iterating over edit and rescore cycles can potentially reduce content creation time over that possible via a purely manual process.  The
+interface also proposes candidate edits, under constraints that keep the
+classifier, not the language model, in control of grade assignment. Requests
+are constructed rather than free-form: the interface selects the spans
+responsible for a dimension's deviation from the target band, then issues a
+task scoped to that single dimension and direction to a LLM, restricted to local,
+meaning-preserving rewrites that leave narrative content and the remaining
+dimensions untouched.  A suggestion accepted by the teacher is re-scored by the same
+feature pipeline and classifier used throughout, so its effect on the predicted
+grade and on all ten dimensions is measured rather than asserted by the
+generator. Prompt templates and span-selection rules are in
+Appendix~\ref{app:llm-suggest}.
+
+
+
+\paragraph{Usability discussion.}
+Given the limited time available to us, we could demonstrate the functionality of the grade prediction and leveling tool to two language pedagogy experts who participate in curriculum design and English textbook editorships. They indicated that the leveling tool could be very useful to content developers (especially to curate and adjust for the NCERT curriculum given its importance in India) and for teachers (who routinely need to generate tests, i.e. unseen passages for comprehension, aligned to the grade level for their students). Also useful would be the ability to adjust the level of a text to match a reference passage without explicit reference to the grade level. 
+The experts noted the need for passage generation across levels, but on a given fixed theme, for the typical high-diversity Indian classroom. They also suggested support for question generation for comprehension testing. The experts appreciated the explainable editing assistance and further recommended including \textit{decodability} as an important property to control for the lowest grades. 
+
+%We also interacted with an experienced language teacher who manually re-leveled a Grade 4 passage for Grade 2, providing us with an interesting opportunity to compare her work with that generated by a naive user reliant purely on the LLM suggestions in our leveling interface (see Appendix SSSS).   One sentence summary here ......xxx llll.
+
+% ===========================================================================
+% 
+% \label{sec:discussion}
+
+% \paragraph{Each dimension is independently informative.}
+% For each dimension, CV-stable features (selected in $\geq$3 on 5 folds by RF model) are standardised and collapsed to a single per-text composite score via PCA (PC1), with PC1 orientation sign-aligned to the majority feature--grade direction; Cohen's $d$ \cite{Eason2012} is then computed between consecutive grade pairs 
+% (G2$\rightarrow$3 through G7$\rightarrow$8), yielding the 10$\times$6 effect-size 
+% matrix in Figure~\ref{fig:cohens-d} (red: $d>0$; blue: $d<0$; bold: $|d|\geq0.8$).
+
+
+% Three findings stand out. First, grammatical density (D5: $d=+1.46$) and syntactic complexity (D4: $d=+1.03$) dominate the earliest transitions (G2$\rightarrow$3, G3$\rightarrow$4), followed by lexical sophistication (D3: $d=+1.28$) and surface word-level growth (D1: $d=+1.10$) at mid-grades consistent with the NCERT \cite{ncert2006english} position that primary-stage language development proceeds from structural expansion to vocabulary enrichment. Second, upper-primary transitions are marked by sustained growth in discourse structure (D8: $d=+1.07$ at G5$\rightarrow$6) and peak textual cohesion (D6: $d=+0.90$), while surface and lexical effects plateau. Third, and most strikingly, semantic coherence (D7) is the \emph{only} dimension negative across all transitions ($d=-0.89$ to $-1.23$): higher-grade texts are measurably less locally coherent sentence-to-sentence, precisely because macro-level discourse scaffolding (D8) simultaneously increases a corpus-level signature of the later-stage goal of developing ``language into an instrument for abstract thought'' \cite{ncert2006english}.
+
+% \paragraph{Complexity grows in three phases.}
+% Early transitions expand sentence structure; mid transitions add
+% diverse vocabulary; upper transitions push global
+% organisation and discourse. This staged cascade matches the \cite{ncert2006english} account of language development and emerges from the data rather
+% than being imposed by the model.
+
+% \paragraph{The D7 inversion is intentional.}
+% Semantic coherence (D7) decreases with grade ($d \in [-1.23, -0.89]$).
+% Mature readers use low local redundancy as a cue for deeper inference.
+% Upper-primary texts raise D6 and D8 while lowering D7; ``raise D7'' is
+% therefore not a safe recommendation for upper-grade targets, and the radar
+% makes this visible.
+
+% \paragraph{Telangana transfer is a calibration gap, not a domain shift.}
+% Naive transfer yields $\text{QWK}=0.815$; a single linear offset recovers
+% the remainder ($\text{QWK}\rightarrow 0.887$, $\text{Acc}\ {+0.140}$). The
+% Spearman $\rho=0.78$ against One-Stop English confirms the model ranks
+% general reader-difficulty, not a NCERT-specific artifact.
+
+% \paragraph{Interpretability over black-box accuracy.}
+% The system exceeds the RoBERTa-RF-T1 baseline of \citet{lee2021pushing} in
+% this small-corpus regime, but the key advantage is qualitative: every step
+% from passage to predicted grade is inspectable. The levelling interface
+% (sec.~\ref{sec:dashboard}) is the deliverable that makes that inspectability
+% concrete and actionable for teachers.
+ 
+
+% ===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented an NCERT-calibrated framework for assessing the grade level and adapting
+primary- and middle-grade English texts in Indian curricula, built on ten
+linguistically motivated dimensions and a selection procedure that keeps those
+dimensions represented rather than letting surface proxies absorb them. The
+resulting interpretable classifiers perform on par with strong hybrid
+transformer baselines at this corpus size. The same scale calibrates to a
+second board through a two-parameter mapping, and its induced ordering agrees strongly
+with an independently annotated external corpus.% at $\rho=0.77$. 
+
+The linguistic and cognitive insights obtained above serve to propose a compact set of NCERT-calibrated levers: features that predict grade, that a
+teacher recognises, and that a teacher can move. 
+The linguistically meaningful levers
+drive a human-in-the-loop re-leveling interface in which a passage is scored against the NCERT
+band for a target grade, out-of-band spans are localised in the text, and
+constrained dimension-targeted edits are proposed. The teacher-mediated modifications are re-scored by the same pipeline. Discussions with pedagogy experts brought up clear use cases for the interface and encourage us to set up formal usability testing and measure the precise gains with specific user groups. 
+
+\begin{comment}
+
+Three directions follow. First, corpus expansion across other Indian boards,
+for which the calibration result suggests a low-cost path. Second, replacing
+the general-English lexical resources with Indian-English corpus-derived norms,
+which would remove the last US/UK-normed component of the pipeline. Third, a
+larger and longer-run classroom study of the re-leveling workflow, the natural
+successor to the expert evaluation reported here. The taxonomy is
+construct-level language-agnostic, and porting D1--D10 to Indic languages using
+resources such as the AI4Bharat-IndicNLP corpus
+\citep{kunchukuttan2020indicnlpcorpus} is a further extension.
+\end{comment}
+
+
+
+
+%------------------------------------------------------
+%--------------------Limitations------------------
+%------------------------------------------------------
+\clearpage
+
+\section*{Limitations}
+
+\paragraph{Corpus size.} The NCERT corpus comprises 172 stories over seven
+grades, roughly twenty per grade per training fold. Per-fold standard
+deviations of $\pm0.07$--$0.12$ on accuracy mean that differences of a few
+points between the stronger systems in Table~\ref{tab:main-results}, including
+those between our models and the hybrid baselines, are not resolvable at this
+sample size, and we do not treat them as a ranking. The same limit bounds the
+per-dimension comparisons: the ordering of dimensions by QWK is stable in broad
+strokes but not at the level of individual adjacent pairs.
+
+% \paragraph{Dimensions are correlated, not independent.} Our design keeps
+% dimensions \emph{represented} through selection; it does not make them
+% statistically independent, and they are not. Editing a text along one dimension
+% will generally move others, which is why the interface re-scores every dimension
+% after each edit and overlays the previous state rather than reporting the
+% targeted dimension alone. Claims of the form ``this feature controls this
+% dimension'' should be read as ``this feature is characteristic of this dimension
+% and moves with it'', not as a causal or isolable control.
+
+\paragraph{Length variance.} Story length grows by an order of magnitude from
+Grade 2 to Grade 8. Per-100-word rescaling removes the first-order effect, but
+the variance of discourse-level estimators (D6--D8) shrinks with length, and
+some features, entity density among them, retain indirect length sensitivity.
+Grade-level effects in these dimensions are therefore estimated less precisely
+at the short end of the range.
+
+\paragraph{Residual US/UK-normed resources.} Sub-word features are conditioned
+on British English, consistent with the norms of Indian school English, and
+content features on Indian corpora. Several lexical features nonetheless rest on
+US/UK-derived resources, notably Dale--Chall 3000 coverage and Kuperman age-of-
+acquisition norms, which we use as general-English difficulty anchors rather
+than as grade calibrators. Indian-English corpus-derived norms would be the
+principled replacement and are not yet available at the coverage these features
+require.
+
+\paragraph{Scope of the evaluation.} The evaluation reported in
+sec.~\ref{sec:dashboard} involves a small number of curriculum experts working
+on short passages in a single session, and is qualitative by design. It supports
+claims about whether the workflow is intelligible and usable to practitioners;
+it does not establish learning outcomes, classroom-scale utility, or benefit
+relative to expert judgment alone. The edit suggestions are likewise evaluated
+only through expert inspection of their outputs, and we make no claim that they
+are reliable without a teacher in the loop, which is why the design requires
+one.
+
+\paragraph{Curricular and linguistic scope.} Results are established for
+NCERT-aligned English-medium curricula in Grades 2--8, using narrative prose;
+poems and dialogue-based chapters are excluded, and applying the model to
+another board requires board-specific calibration data. The framework covers
+English only. 
+
+
+%------------------------------------------------------
+%--------------------Acknowledgements------------------
+%------------------------------------------------------
+
+%\section*{Acknowledgments}
+
+%We are grateful to Prof. Shailaja Menon for her insights on readability research. We thank the University of Memphis for providing us with the Coh-Metrix software and API for our research. 
+
+% Bibliography entries for the entire Anthology, followed by custom entries
+% \bibliography{anthology,custom}
+% Custom bibliography entries only
+
+% \bibliographystyle{unsrt}
+\bibliography{custom}
+
+
+%------------------------------------------------------------
+%------------------------Appendix----------------------------
+%------------------------------------------------------------
+
+\appendix
+\label{sec:appendix}
+
+\section{List of Appendices}
+\label{app:a}
+This appendix provides supplementary material referenced in the main paper:
+\begin{enumerate}
+    \item \hyperref[app:preproc]{\textbf{Appendix B}}: Text Extraction and Cleaning
+    \item \hyperref[app:b]{\textbf{Appendix C}}: NCERT Textbook Sources
+    \item \hyperref[app:c]{\textbf{Appendix D}}: Full Feature Taxonomy
+    \item \hyperref[app:d]{\textbf{Appendix E}}: Nested Cross-Validation
+    \item \hyperref[app:e]{\textbf{Appendix F}}: Feature Selection Pipeline
+    \item \hyperref[app:f]{\textbf{Appendix G}}: Random Forest Search Grid
+    \item \hyperref[app:g]{\textbf{Appendix H}}: ElasticNet Pipeline
+    \item \hyperref[app:h]{\textbf{Appendix I}}: Baseline Hyperparameters and Prompting
+    \item \hyperref[app:i]{\textbf{Appendix J}}: Cohen's $d$ Effect Size Diagrams
+    \item \hyperref[app:j]{\textbf{Appendix K}}: Cross-Corpus Mapping Plot
+    \item \hyperref[app:l]{\textbf{Appendix L}}: Confusion Matrix and Per-Grade Accuracies
+      \item \hyperref[app:m]{\textbf{Appendix M}}:Feature-Space Oversampling
+    \item \hyperref[app:n]{\textbf{Appendix N}}: Levelling Interface Visuals and Workflow
+    \item \hyperref[app:llm-suggest]{\textbf{Appendix O}}: Edit-Suggestion Prompts and Span Selection
+\end{enumerate}
+
+\section{Text Extraction and Cleaning}
+\label{app:preproc}
+Texts are extracted from the source PDFs of both corpora by retaining only the
+prose chapters and removing page numbers, headers, footers, glossaries, and
+table-of-contents fragments. Text is then normalised to UTF-8 and ASCII-safe
+characters, and a final regex pass collapses whitespace, restores paragraph
+breaks, and resolves line-wrap hyphenation. Every story is subsequently
+verified manually, since cohesion and discourse indices are sensitive to even
+small amounts of residual structural noise.
+
+\clearpage
+\onecolumn
+\section{NCERT Textbook Sources}
+\label{app:b}
+Table~\ref{tab:ncert-books} lists the representative NCERT English
+textbooks and supplementary readers used for dataset construction.
+The textbooks were collected from publicly accessible sources,
+including the official NCERT repository, Internet Archive, and the
+Azim Premji University Schoolbooks Archive. Additional closely related
+editions and reprints were consulted where applicable.
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+
+\begin{longtable}{p{0.55in} p{2.25in} p{1.55in} p{1.1in}}
+
+\label{tab:ncert-books}
+\\
+
+\toprule
+\textbf{Grade} & \textbf{Textbook} & \textbf{Edition} & \textbf{Source} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Grade} & \textbf{Textbook} & \textbf{Edition} & \textbf{Source} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{4}{r}{\textit{Continued on next page}}
+\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+2 &
+\textit{Mridang: Textbook of English for Class II} &
+2026 Reprint &
+\href{https://ncert.nic.in/textbook.php}{ncert.nic.in}
+\\
+
+2 &
+\textit{Marigold: Textbook in English for Class II} &
+2007 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-been1/been1ps/page/n1/mode/2up}{archive.org}
+\\
+
+2 &
+\textit{Raindrops Book 2} &
+2011 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-berd1/berd1ps/page/n1/mode/2up}{archive.org}
+\\
+
+3 &
+\textit{Santoor: Textbook of English for Class III} &
+2026 Reprint &
+\href{https://ncert.nic.in/textbook.php?cesa1=ps-12}{ncert.nic.in}
+\\
+
+3 &
+\textit{Marigold Book Three} &
+2006 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-ceen1/ceen1ps/page/n1/mode/2up}{archive.org}
+\\
+
+3 &
+\textit{Learning English 3} &
+2002 Ed.; 2003 Reprint &
+\href{https://schoolbooksarchive.azimpremjiuniversity.edu.in/displaybitstream?handle=20.500.12497/3586&fileid=26e62ade-522b-407f-a034-3b092765f910}{schoolbooksarchive}
+\\
+
+4 &
+\textit{Santoor: Textbook of English for Grade 4} &
+2026 Reprint &
+\href{https://ncert.nic.in/textbook.php?desa1=ps-12}{ncert.nic.in}
+\\
+
+4 &
+\textit{Marigold Book Four} &
+2007 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-deen1/deen1ps/page/n1/mode/2up}{archive.org}
+\\
+
+4 &
+\textit{Learning English: Textbook for Class IV} &
+2003 Edition &
+\href{https://schoolbooksarchive.azimpremjiuniversity.edu.in/handle/20.500.12497/8163}{schoolbooksarchive}
+\\
+
+5 &
+\textit{Santoor: Textbook of English for Grade 5} &
+2026 Reprint &
+\href{https://ncert.nic.in/textbook.php?eesa1=ps-10}{ncert.nic.in}
+\\
+
+5 &
+\textit{Marigold: NCERT Class 5 English} &
+2008 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-eeen1/eeen1ps/page/n1/mode/2up}{archive.org}
+\\
+
+5 &
+\textit{Learning English V} &
+2003 Ed.; 2005 Reprint &
+\href{https://archive.org/details/dli.scoerat.5306learningenglishv/page/n3/mode/2up}{archive.org}
+\\
+
+6 &
+\textit{Poorvi: Textbook of English for Grade 6} &
+2026 Reprint &
+\href{https://ncert.nic.in/textbook.php?fepr1=ps-5}{ncert.nic.in}
+\\
+
+6 &
+\textit{Honeysuckle} &
+2006 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-fehl1/fehl1ps/}{archive.org}
+\\
+
+6 &
+\textit{A Pact With The Sun} &
+2006 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-fepw1/fepw1ps/}{archive.org}
+\\
+
+7 &
+\textit{Poorvi: Textbook of English for Grade 7} &
+2026 Reprint &
+\href{https://ncert.nic.in/textbook.php?gepr1=ps-5}{ncert.nic.in}
+\\
+
+7 &
+\textit{Honeycomb} &
+2007 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-gehc1/gehc1ps/page/n1/mode/2up}{archive.org}
+\\
+
+7 &
+\textit{An Alien Hand Supplementary Reader} &
+2007 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-gehc1/gehc1ps/page/n1/mode/2up}{archive.org}
+\\
+
+8 &
+\textit{Poorvi: Textbook of English for Grade 8} &
+2026 Reprint &
+\href{https://ncert.nic.in/textbook.php?hepr1=ps-5}{ncert.nic.in}
+\\
+
+8 &
+\textit{Honeydew} &
+2008 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-hehd1/hehd1ps/}{archive.org}
+\\
+
+8 &
+\textit{It So Happened} &
+2008 Ed.; 2019 Reprint &
+\href{https://archive.org/details/ncert-heih1/heih1ps/}{archive.org}
+\\
+
+\end{longtable}
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Grade} & \textbf{$n$} & \textbf{Min} & \textbf{Max} \\
+\midrule
+G2  & 8  & 50  & 253  \\
+G3  & 7  & 153 & 362  \\
+G4  & 9  & 304 & 679  \\
+G5  & 8  & 420 & 685  \\
+G6  & 15 & 297 & 985  \\
+G7  & 12 & 567 & 1347 \\
+G8  & 12 & 457 & 1327 \\
+\midrule
+\textbf{All} & \textbf{71} & \textbf{50} & \textbf{1347} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Telangana dataset: story corpus statistics ($n=71$).
+Texts were collected from the Telangana State Council of Educational
+Research and Training (SCERT) repository \citep{scert2026}.}
+\label{tab:telangana-stats}
+\end{center}
+
+\section{Full Feature Taxonomy}
+\label{app:c}
+Table~\ref{tab:feature-taxonomy-full}, a detailed version of the high-level view of the ten dimensions shown in Table~\ref{tab:taxonomy-summary}, lists every sub-dimension in the
+taxonomy together with a short description of its construct, the
+representative concepts and feature types it covers (not the
+individual features), and the toolkit used. The full per-feature inventory will be released alongside the corpus.
+
+\scriptsize
+\sloppy
+
+\vspace{0.5em}
+\emergencystretch=3em
+
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\tabcolsep}{4pt}
+
+\renewcommand{\arraystretch}{1.18}
+
+\begin{longtable}{
+>{\RaggedRight\arraybackslash}p{0.40in}
+>{\RaggedRight\arraybackslash}p{1.60in}
+>{\RaggedRight\arraybackslash}p{1.00in}
+>{\RaggedRight\arraybackslash}p{3.10in}
+}
+
+\caption{Full feature taxonomy: ten dimensions, sub-dimensions, the toolkits used, and the representative concepts (not individual feature codes) each sub-dimension covers. Concepts shown in
+\textbf{bold} mark the features or feature types that finally persisted in all the 5 folds or the full RF classifier. Concepts shows in \textcolor[HTML]{0088AA}{Blue} mark the features that are surfaced as radar axes or highlight layers in the condensed levelling interface for teachers (sec.~\ref{sec:dashboard}); ``manual'' (in the Toolkit column) indicates features computed by our
+own implementations. All raw count features are rescaled by normalising with word count, and expressing per 100 words, as described in sec. ~\ref{sec:preprocessing-norm}}
+\label{tab:feature-taxonomy-full}
+\\
+
+\toprule
+\textbf{Dim.} &
+\textbf{Sub-dimension} &
+\textbf{Toolkit} &
+\textbf{Concepts / feature types} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Dim.} &
+\textbf{Sub-dimension} &
+\textbf{Toolkit} &
+\textbf{Concepts / feature types} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{4}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+% ===== D1 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D1 -- Surface and word level.}  Sub-word and
+surface decoding-level properties: counts, syllables, time, phonological
+and orthographic depth.} \\
+D1.1 & Word / sent.\ / char.\ counts &
+LFTK, Coh-Metrix &
+Total tokens averages and SDs; words, stopwords, punctuation; characters per word, unique word count, coeff. of variance of word length. \\
+
+D1.2 & Syllable features &
+LFTK, Coh-Metrix, manual &
+Total and polysyllabic syllable counts; \textcolor[HTML]{0088AA}{average syllables per
+word} (IPA-vowel-phone counted via espeak-ng en-gb
+\citep{espeakng}); Coefficient of variation of syllables per word; type-level polysyllabic
+ratio. \\
+
+D1.3 & Reading time &
+LFTK, TAALES &
+\textbf{Estimated reading time} at \textbf{fast} / average / slow rates; English Lexicon Project lexical-decision reaction times. \\
+
+D1.4 & Phonological \& orthographic depth &
+manual (espeak-ng, NLTK Gutenberg \citep{projectgutenberg} ) &
+Mean chars per syllable; grapheme--phoneme correspondence regularity
+($|1{-}n_\text{char}/n_\text{phone}|$); IPA consonant-cluster density and hard-cluster ratio; sonority-aware Maximum-Onset-Principle onset complexity; open-syllable ratio; interpolated bigram+trigram letter
+surprisal. \\
+
+% ===== D2 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D2 -- Morphological complexity.}  Word-internal
+structure via TAMMI 2.0  \citep{crossley2024tammi} on MorphoLex-en
+\citep{sanchez2018morpholex}} \\
+D2.1 & Basic morpheme counts &
+TAMMI  &
+Counts of inflected, derivational, prefixed, affixed tokens; per-content-word; means of \#prefixes, \#roots, \#suffixes, \#affixes, \#root+affix,
+\#morphemes. \\
+
+D2.2 & Derivational complexity &
+TAMMI &
+Per-cw MorphoLex statistics (family size, frequency, log-frequency, length, hapax counts, and Percent of Morpho-family with More Frequent words --- \textcolor[HTML]{0088AA}{PFMF}) over prefix, suffix, and \textcolor[HTML]{0088AA}{combined-affix} slots; mean subset variety, morph TTR, and Morphological Complexity Index (MCI)
+\citep{brezina2019mci} over 10-cw windows. \\
+
+D2.3 & Inflectional complexity &
+TAMMI, manual (spaCy) &
+Inflectional variety; \textbf{Inflectional MCI}; morph TTR; irregular-verb density; comparative/superlative density; inflection-class entropy over spaCy morph tuples. \\
+
+D2.4 & Compound words &
+TAMMI &
+Count of tokens whose MorphoLex parse has $\geq\!2$ root morphemes. \\
+
+D2.5 & Root morpheme profile &
+TAMMI &
+Per-cw root family size, frequency, log-frequency, PFMF. \\
+
+% ===== D3 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D3 -- Lexical sophistication.}  Word-level
+difficulty by frequency, AoA, psycholinguistic norms, vocabulary band,
+n-grams, surprisal, and orthographic neighbourhood.} \\
+D3.1 & Word frequency &
+LFTK, Coh-Metrix, TAALES, manual &
+SubtlexUS Zipf \citep{brysbaert2009subtlexus} totals and averages; CELEX content \citep{baayen1995celex} / all-word
+frequencies; Kucera--Francis sample counts\citep{kucera1967computational}; \texttt{wordfreq} Zipf mean,
+low-Zipf ratios at $z{<}\{2,3,4\}$ on \citep{projectgutenberg} corpus, mean Zipf below text median. \\
+D3.2 & Age of acquisition &
+LFTK, Coh-Metrix, TAALES &
+\textcolor[HTML]{0088AA}{Kuperman} and \textcolor[HTML]{0088AA}{Brysbaert} AoA (totals, per-word,
+per-sentence); MRC AoA for content words; inverse age-of-exposure (AoE)
+average and AoE $>\!40$-month proportion \citep{kuperman2012aoa}. \\
+
+D3.3 & Psycholinguistic word properties &
+Coh-Metrix &
+MRC familiarity, concreteness, imageability, meaningfulness \citep{coltheart1981mrc};
+word valence mean (Warriner)\citep{warriner2013norms}; word valence (content words);
+word arousal (mean and content). \\
+
+D3.4 & Word specificity \& polysemy &
+Coh-Metrix &
+WordNet \citep{miller1995wordnet} polysemy (sense count); hypernymy depth for nouns, verbs, and
+combined. \\
+
+D3.5 & Vocabulary band &
+Coh-Metrix, manual &
+New Dale--Chall readability; Oxford 5000 coverage (3000 base + 2000
+additional, lemma+POS lookup with lemma fallback);
+\textcolor[HTML]{0088AA}{Dale--Chall 3000 easy-word coverage}. \\
+
+D3.6 & N-gram collocational strength &
+manual, TAALES &
+Per-million Gutenberg bigram and trigram frequencies of consecutive
+content-word pairs / triples; BNC written bigram proportion; BNC spoken
+function-word log frequency \citep{bnc2007}. \\
+
+D3.7 & Lexical surprisal &
+manual &
+Mean unigram surprisal $-\log_2 P(w)$ (Laplace-smoothed Gutenberg
+unigrams); mean forward-conditional surprisal
+$-\log_2 P(w_t \mid w_{t-1})$ (Laplace-smoothed Gutenberg bigrams),
+following \citet{levy2008surprisal}. \\
+
+D3.8 & Orthographic neighbourhood &
+manual &
+Mean Coltheart's $N$ \citep{coltheart1977n} -- one-letter-substitution
+neighbours of each token among Gutenberg types with $\geq\!5$
+occurrences. \\
+
+% ===== D4 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D4 -- Syntactic complexity.}  Sentence-level
+structure: parse-tree shape, embedding, phrasal complexity, pattern
+density, sentence length.} \\
+D4.1 & Parse-tree structure &
+LingFeat &
+Total parse-tree height; \textcolor[HTML]{0088AA}{mean tree height per sentence} and per
+token; flattened-tree length totals and averages. \\
+
+D4.2 & Sentence structure \& embedding &
+Coh-Metrix &
+Left embeddedness (words before main verb of main clause); \textbf{syntactic
+similarity} across adjacent and all sentence pairs; min edit distance
+between adjacent sentences over POS, words, and lemmas. \\
+
+D4.3 & Phrasal complexity &
+Coh-Metrix, LingFeat &
+Modifiers per NP; incidence of NP, VP, AdvP, PP; LingFeat phrase counts
+for NP, VP, PP, AdjP, AdvP and subordinate clauses (totals, per-sentence,
+per-token); all pairwise phrase-to-phrase ratios. \\
+
+D4.4 & Syntactic-pattern density &
+Coh-Metrix &
+Agentless-passive, negation, gerund, infinitive incidence; sentence-level
+proportion containing negation. \\
+
+D4.5 & Average sentence length &
+LFTK, Coh-Metrix &
+\textcolor[HTML]{0088AA}{Average words per sentence}; average characters and stopwords
+per sentence; \textbf{SD of sentence length in words}. \\
+
+% ===== D5 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D5 -- Grammatical density and diversity.}
+POS distribution and within-POS lexical diversity; pronoun typology.} \\
+D5.1 & POS density per word &
+LFTK, Coh-Metrix &
+Per-word density across the 17 spaCy POS classes; Coh-Metrix
+per-1000-word incidence (PTB tags) for nouns, verbs, adjectives,
+adverbs, personal pronouns. \\
+
+D5.2 & POS density per sentence &
+LFTK &
+Per-sentence averages across the 17 spaCy POS classes;
+\textcolor[HTML]{0088AA}{average adpositions per sentence}, \textbf{average punctuations per sentence} \\
+
+D5.3 & POS variation (lexical diversity per POS) &
+LFTK &
+Simple, root, and corrected variation ratios ;
+(unique/total, unique/$\sqrt{\text{total}}$,
+unique/$\sqrt{2\cdot\text{total}}$) for each of the 17 POS classes. \textbf{simple partical variation} ; \textbf{simple auxillary variation} ; \textbf{simple adposition  variation ;\textbf{root adjective variation }; } \textbf{correlated adverb variation} \\
+
+D5.4 & Pronoun types &
+Coh-Metrix &
+First, second, and third person singular and plural pronoun incidence. \\
+
+% ===== D6 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D6 -- Textual cohesion.}  Explicit
+sentence-to-sentence overlap and connective devices.} \\
+D6.1 & Referential overlap (binary) &
+Coh-Metrix &
+Noun, argument, stem, and anaphor overlap across adjacent and all
+sentence pairs. \\
+
+D6.2 & Referential overlap (proportional) &
+Coh-Metrix &
+Proportional content-word overlap (mean and SD) across adjacent and all
+sentence pairs. \\
+
+D6.3 & Connective devices &
+Coh-Metrix &
+Incidence of all connectives; causal, logical, \textbf{adversative}, temporal
+(including extended), additive, positive, negative connectives. \\
+
+D6.4 & Entity density &
+LFTK, LingFeat &
+LFTK entity counts and per-word / per-sentence averages across
+18 named-entity types; LingFeat total entity mentions;
+\textcolor[HTML]{0088AA}{average unique entities per sentence}. \\
+
+% ===== D7 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D7 -- Semantic coherence.}  Implicit
+cross-sentence semantic similarity, situation-model coherence, and
+lexical diversity.} \\
+D7.1 & LSA semantic overlap &
+Coh-Metrix, TAALES &
+LSA cosine between adjacent and all sentence pairs (mean and SD);
+adjacent-paragraph LSA; LSA-based givenness; TAALES semantic
+diversity. \\
+
+D7.2 & Causal coherence (situation model) &
+Coh-Metrix &
+Causal verb and verb-particle incidence; causal cohesion ratio; LSA and
+WordNet overlap between causal verbs. \\
+
+D7.3 & Intentional coherence &
+Coh-Metrix &
+\textbf{Intentional content incidence}; intentional cohesion ratio. \\
+
+D7.4 & Temporal coherence &
+Coh-Metrix &
+Repetition score for tense and aspect consistency. \\
+
+D7.5 & Verb and event coherence &
+Coh-Metrix &
+Verb cohesion proportion; verb overlap proportion. \\
+
+D7.6 & Lexical diversity (TTR variants) &
+LFTK, Coh-Metrix &
+\textcolor[HTML]{0088AA}{Simple TTR}; root, corrected, bi-logarithmic, and Uber TTRs
+(lemma and non-lemma); MTLD; VOCD. \\
+
+% ===== D8 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D8 -- Discourse structure and
+organisation.}  Entity-grid and topic-model views of global structure.}
+\\
+D8.1 & Entity-grid transitions &
+LingFeat &
+All 16 Barzilay--Lapata \citep{barzilay2008entitygrid} \textbf{entity-grid
+transitions} among Subject / Object / Other / Absent roles across
+adjacent sentences, including the
+\textcolor[HTML]{0088AA}{Absent$\rightarrow$Absent transition ratio} (entity stays out
+of the discourse). \\
+
+D8.2 & Local coherence scores &
+LingFeat &
+Entity-grid-derived local coherence (probability-all, probability-
+weighted, probability-unweighted) and corresponding distance variants. \\
+
+D8.3 & Topic-model distributions &
+LingFeat &
+Semantic richness, clarity, noise, and topic count from LDA models
+trained on Wikipedia, \textcolor[HTML]{0088AA}{WeeBit} (with the
+\textcolor[HTML]{0088AA}{WeeBit topic count at $K{=}100$} surfaced in the levelling interface),
+and OneStopEnglish, each at $K \in \{50,100,150,200\}$. \\
+
+D8.4 & Indian-corpus topics &
+manual (Bhasha-Wiki-Indic LDA) &
+Richness, clarity, noise, topic count at $K \in \{50,100,150,200\}$
+computed from an LDA trained on $\sim\!10$k Bhasha-Wiki-Indic articles
+(Indian-context English Wikipedia). \\
+
+% ===== D9 =================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D9 -- Semantics and pragmatics.}
+Higher-level semantic, narrative, and pragmatic properties.} \\
+
+
+D9.1 & Figurative language & manual &
+Simile density via spaCy Matcher; metaphor density via a token-level
+XLM-RoBERTa metaphor detector \citep{wachowiak2022drum} fine-tuned on the
+VU Amsterdam Metaphor Corpus \citep{steen2010method};
+personification density via WordNet human-entity typing with
+vector-backed predicates. \\
+
+D9.2 & Narrative structure &
+manual &
+Unique character count via NER; character-introduction rate;
+\textbf{story-arc complexity} (SD of per-sentence VADER sentiment \citep{hutto2014vader}). \\
+
+D9.3 & Temporal and tense structure &
+manual &
+Chronological-order score over temporal / discourse markers; temporal
+expression density; tense consistency; tense-switch frequency;
+semantic-role complexity. \\
+
+D9.4 & Register and formality &
+manual &
+Heylighen--Dewaele formality index; contraction density; first-,
+second-, and third-person pronoun densities; dominant narrative
+perspective. \\
+
+D9.5 & Pragmatic inference load &
+manual &
+Question, exclamation, and imperative densities; implicature-marker
+density; implied-meaning density. \\
+
+D9.6 & Cultural and world-knowledge load &
+manual &
+Indian-context cultural-entity density against the Bhasha-Wiki-Indic
+lexicon ($\sim\!146$k entities); domain-vocabulary ratio
+($\text{Zipf}<3$ content lemmas). \\
+
+
+% ===== D10 ================================================================
+\addlinespace[0.6em]
+\multicolumn{4}{l}{\textbf{D10 -- Standard readability formulae.}
+Classical formula readouts retained as Tier-D baselines and shown
+verbatim on the levelling interface.} \\
+D10.1 & Classic readability formulas &
+LFTK &
+\textcolor[HTML]{0088AA}{Flesch Reading Ease}, \textcolor[HTML]{0088AA}{Flesch--Kincaid Grade Level},
+\textcolor[HTML]{0088AA}{Gunning Fog}, \textcolor[HTML]{0088AA}{SMOG}, \textcolor[HTML]{0088AA}{Coleman--Liau},
+\textcolor[HTML]{0088AA}{Automated Readability Index}. \\
+
+D10.2 & Additional readability indices &
+Coh-Metrix, textstat &
+New Dale--Chall; Coh-Metrix L2 readability; Spache; \textbf{Linsear Write};
+textstat multi-formula consensus; \textbf{reading-time} estimate. \\
+
+\end{longtable}
+\normalsize
+\clearpage
+\section{Nested 5-fold Cross-Validation}
+\label{app:d}
+Figure~\ref{fig:cv} illustrates the nested cross-validation procedure used in this study to effect training and testing with the NCERT corpus. The dataset was first stratified by grade
+label and partitioned into five outer folds (F0--F4). For each outer
+iteration, one fold was held out as the test set while the remaining
+folds formed the outer training set. The outer training set was further
+partitioned into four inner folds for hyperparameter tuning and model
+selection.
+\vspace{1em}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{latex/plots/fold_final.png}
+    \captionof{figure}{Nested 5-fold cross-validation procedure: the data is
+    stratified by grade and split into five outer folds, with each outer
+    training set further divided into four inner folds for tuning.}
+    \label{fig:cv}
+\end{center}
+\clearpage
+\section{Feature Selection Pipeline}
+\label{app:e}
+
+Feature selection proceeds in three stages: a within-dimension univariate
+filter, a within-dimension recursive elimination, and a final cross-dimension
+elimination. To avoid train-test leakage, every stage is fitted inside the outer training fold only; no
+test-fold data influences which features are selected, so the selected set
+differs across outer folds by construction. Figure~\ref{fig:feature_selection_pipeline}
+gives an overview.
+
+\paragraph{Stage 1: Univariate filter and de-duplication.}
+For each feature $f$ within a dimension $D \in \{D_1, \dots, D_{10}\}$ we
+compute Spearman's rank correlation $\rho(f, y)$ against the ordinal grade
+label $y$ on outer-training samples only, retaining $f$ where
+$|\rho| \geq 0.15$ and $p \leq 0.005$. Spearman is appropriate here because the
+labels are ordinal and many linguistic features are non-normally distributed. Among the survivors, for any pair
+$(f_i, f_j)$ with Pearson correlation $|r(f_i, f_j)| > 0.90$ we drop whichever
+has the smaller $|\rho(\cdot, y)|$. This removes near-collinear features while
+keeping the more label informative member of each pair ,because the decision
+uses only training-fold labels, it introduces no leakage.
+
+\paragraph{Stage 2: Within-dimension RFECV.}
+Each dimension is then reduced independently by Recursive Feature Elimination
+with Cross-Validation, using a 4-fold stratified
+inner cross-validation loop nested within the outer training fold. Features are
+ranked by the Random Forest's native \texttt{feature\_importances\_} and
+eliminated recursively, with the feature count selected by the argmax of the
+inner-CV quadratic-weighted kappa curve.
+
+
+\paragraph{Stage 3: Cross-dimension RFECV.}
+The Stage-2 survivors from all ten dimensions are pooled and a final RFECV pass
+is run across dimensions jointly, under the same inner cross-validation scheme
+and the same argmax selection criterion. This stage removes redundancy that
+only becomes visible once dimensions are combined, and yields the final
+per-fold feature set used to train the classifier.
+
+\vspace{1em}
+\begin{center}
+    \includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{latex/plots/fs.png}
+    \captionof{figure}{Three-stage feature selection pipeline. Stages 1 and 2
+    operate within each dimension independently; Stage 3 pools the survivors
+    and eliminates across dimensions. All stages are fitted on outer-training
+    data only. Here i is the variable which iterates from 2 to 9}
+    \label{fig:feature_selection_pipeline}
+\end{center}
+
+
+
+\section{Random Forest Search Grid}
+\label{app:f}
+The Random Forest was tuned per outer fold against an inner 4-fold stratified cross-validation scored by Quadratic Weighted Kappa (QWK). The grid searched 
+\texttt{n\_estimators} $\in \{200, 300, 500, 800\}$, 
+\texttt{max\_depth} $\in \{\text{None}, 8\}$, 
+\texttt{min\_samples\_leaf} $\in \{2, 4\}$, and 
+\texttt{max\_features} $\in \{\texttt{sqrt}, 0.5\}$, 
+with \texttt{class\_weight=balanced}, \texttt{bootstrap=True}, and \texttt{criterion=gini} fixed. Hyperparameters were selected by the 1-SE rule, choosing the most regularised configuration within one standard error of the best inner-CV QWK.The following hyperparameter configuration was selected in all five outer folds: \texttt{n\_estimators=200}, \texttt{max\_depth=8}, \texttt{min\_samples\_leaf=4}, and \texttt{max\_features=sqrt}, with \texttt{class\_weight=balanced}, \texttt{bootstrap=True}, and \texttt{criterion=gini}.
+
+\section{ElasticNet: Pipelines}
+\label{app:g}
+
+\subsection{Feature selection.}
+ElasticNet follows the identical three-stage pipeline described in Appendix
+~\ref{app:e}, with one difference in the importance ranking used by RFECV: feature importance is determined by $|\text{coef}\_|$ after fitting on $z$-scaled features (via the StandardScaler--ElasticNet pipeline), ensuring that coefficient magnitudes are comparable across features. All other aspects  Spearman + Pearson Stage~1 filtering, per-dimension Stage~2 RFECV, and cross-dimension Stage~3 RFECV with argmax QWK selection  are identical to the Random Forest protocol.
+
+\subsection{Hyperparameter tuning.}
+ElasticNet is tuned as a regressor using exhaustive grid search over $\alpha \in \{0.001, 0.01, 0.1, 1.0, 10.0\}$ and $\ell_1\text{-ratio} \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$ (25 configurations). Inner-CV scoring uses thresholded QWK: ordinal conversion thresholds are fitted via coordinate descent on inner-train predictions only and applied to inner-validation predictions. Configuration selection follows the 1-SE rule \citep{breiman1984cart}: among configurations within one standard deviation of the best inner-CV QWK, the most regularised is preferred largest $\alpha$, then largest $\ell_1$-ratio (sparser solution). The selected configuration is refit on the full outer-train split for outer-test evaluation.
+
+\subsection{Ordinal threshold fitting.}
+ Thresholds are optimised post-hoc to maximise QWK. With $K=7$ grade categories, joint grid search over $K-1=6$ thresholds is intractable; we therefore use greedy coordinate descent over a dense candidate pool combining all unique training predictions with a 50-quantile grid, iterating sweeps to fixed point (maximum 5 sweeps). Thresholds are fit in two places, both exclusively on training data: during inner-CV search, thresholds are fit on each inner-train split and applied to the corresponding inner-validation fold; after selecting the best configuration and refitting on the full outer-train set, thresholds are refit on out-of-fold predictions before evaluation on the held-out outer-test fold. Outer-test data never informs threshold selection at any stage.
+
+
+
+% \section{Per-Dimension Classifier Results}
+% \label{app:h}
+% \begin{table}[h]
+% \centering
+% \small
+% \begin{tabular}{l@{\hskip 12pt}c@{\hskip 12pt}c@{\hskip 12pt}c}
+% \toprule
+% \textbf{Model} & \textbf{Acc} & \textbf{Acc$\pm$1} & \textbf{QWK} \\
+% \midrule
+% RF (full, 81 feat) & $0.48$ & $0.91$ & $0.90$ \\
+% \midrule
+% \multicolumn{4}{c}{\textbf{Per-Dimension RF Classifiers(Stage-2 Feats)}} \\
+% \midrule
+% D8 (13 feat) & $0.43$ & $0.89$ & $0.88$ \\
+% D1 (9 feat)  & $0.43$ & $0.89$ & $0.88$ \\
+% D10 (6 feat) & $0.41$ & $0.88$ & $0.87$ \\
+% D5 (24 feat) & $0.39$ & $0.86$ & $0.86$ \\
+% D7 (5 feat)  & $0.47$ & $0.86$ & $0.86$ \\
+% D4 (17 feat) & $0.40$ & $0.76$ & $0.75$ \\
+% D9 (15 feat) & $0.34$ & $0.74$ & $0.74$ \\
+% D6 (18 feat) & $0.36$ & $0.76$ & $0.73$ \\
+% D3 (9 feat)  & $0.38$ & $0.73$ & $0.72$ \\
+% D2 (11 feat) & $0.31$ & $0.69$ & $0.69$ \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+% \caption[Per-dimension Random Forest classifier performance]{Per-dimension Random Forest classifier performance (5-fold mean $\pm$ std), trained on each dimension's Stage-2 surviving features independently with fixed hyperparameters (\texttt{n\_estimators=200}, \texttt{max\_depth=8}, \texttt{min\_sample\_leaf=4}). Full-model results shown at top for comparison (Stage-2 features from all dimensions combined). Sorted by QWK. Discourse (D8) and surface (D1) dimensions are the strongest individual predictors; morphological complexity (D2) is the weakest.}
+% \label{tab:per-dim-rf-appendix}
+% \end{table}
+\clearpage
+\section{Baseline Systems' Hyperparameter Configurations}
+\label{app:h}
+Table~\ref{tab:hp-neural} lists the configurations of the fine-tuned encoders
+and Table~\ref{tab:hp-tree} those of the tree-based systems. Prompting settings
+for the instruction-tuned LLM are described at the end of this section. All
+systems are evaluated under the same five stratified outer folds used for our
+own models.
+
+\begin{table*}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{4.0cm}|p{3.2cm}|p{3.2cm}|p{3.2cm}|}
+\hline
+ & \textbf{(B3) RoBERTa-base} & \textbf{(B6) RoBERTa-OLL} & \textbf{(B7) ModernBERT-base} \\
+\hline
+\multicolumn{4}{|l|}{\textit{Model}} \\
+\hline
+\quad Checkpoint & \texttt{roberta-base} & \texttt{roberta-base} & \texttt{ModernBERT-base} \\
+\quad Embedding layer & Frozen & Trainable & Trainable \\
+\quad Trainable parameters & 85.7M / 124.7M (68.7\%) & 124.7M (100\%) & 149.6M (100\%) \\
+\hline
+\multicolumn{4}{|l|}{\textit{Objective}} \\
+\hline
+\quad Loss & Cross-entropy & Ordinal log-loss, $\alpha{=}1.5$ & Cross-entropy \\
+\hline
+\multicolumn{4}{|l|}{\textit{Optimisation}} \\
+\hline
+\quad Optimizer & AdamW & AdamW & AdamW \\
+\quad Learning rate & $3\times10^{-5}$ & $3\times10^{-5}$ & $5\times10^{-5}$ \\
+\quad Weight decay & 0.01 & 0.01 & $1\times10^{-5}$ \\
+\quad LR schedule & Linear & Linear & Linear \\
+\quad Warmup & 10\% & 10\% & 10\% \\
+\quad Gradient clipping & 1.0 & 1.0 & 1.0 \\
+\quad Physical batch $\times$ accum. & $8 \times 1$ & $8 \times 1$ & $4 \times 2$ \\
+\quad Effective batch size & 8 & 8 & 8 \\
+\quad Gradient checkpointing & No & No & Yes \\
+\quad Epochs & 3 & 6 & 6 \\
+\quad Max sequence length & 512 & 512 & 2048 \\
+\hline
+\multicolumn{4}{|l|}{\textit{Input}} \\
+\hline
+\quad Features & Text only & Text only & Text only \\
+\hline
+\end{tabular}
+\caption{Configurations of the fine-tuned encoders. All three use the standard
+sequence-classification head. Baseline (B3) reproduces the low-resource setting
+of \citet{lee2021pushing}, in which the embedding layer is held fixed and
+training runs for three epochs. Baselines (B6) and (B7) share a uniform
+six-epoch protocol; the effective batch size of eight is held constant across
+all three systems, obtained for (B7) as a physical batch of four with two
+gradient accumulation steps, together with gradient checkpointing, to fit the
+longer sequence length within available memory. Weight decay is excluded from
+bias and normalisation parameters in all three systems. Weights are held in
+\texttt{float32} with mixed-precision (\texttt{float16}) forward passes. The
+$\alpha$ of the ordinal log-loss is fixed at the value recommended by
+\citet{castagnos2022oll} and is not tuned.}
+\label{tab:hp-neural}
+\end{table*}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{2.2cm}|p{1.7cm}|p{1.9cm}|p{1.9cm}|}
+\hline
+& \textbf{(B4) XGB+ LingFeat T1} & \textbf{(B5) RoBERTa- RF-T1} & \textbf{(B8) ModernBERT- RF-T1} \\
+\hline
+\multicolumn{4}{|l|}{\textit{Classifier}} \\
+\hline
+\quad Model                   & XGBoost & Random Forest & Random Forest \\
+\quad \texttt{n\_estimators}  & 200  & 800 & 800 \\
+\quad \texttt{learning\_rate} & 0.05 & --- & --- \\
+\quad \texttt{max\_depth}     & 9    & \texttt{None} & \texttt{None} \\
+\quad \texttt{gamma}          & 1    & --- & --- \\
+\quad \texttt{max\_features}  & ---  & \texttt{sqrt} & \texttt{sqrt} \\
+\hline
+\multicolumn{4}{|l|}{\textit{Input}} \\
+\hline
+\quad Encoder  & --- & (B3) & (B7) \\
+\quad Features & LingFeat T1 (255) & RoBERTa softmax (7) $\oplus$ T1 (255) & ModernBERT softmax (7) $\oplus$ T1 (255) \\
+\hline
+\end{tabular}
+\caption{Configurations of the tree-based baselines. LingFeat T1 comprises all
+255 features across five family groups: AdSem (Advanced Semantic), Disco
+(Discourse), Synta (Syntactic), LxSem (Lexical Semantic) and ShaTr (Shallow
+Traditional). The hybrids (B5) and (B8) reuse the encoders described in columns
+(B3) and (B7) of Table~\ref{tab:hp-neural} respectively; following \citet{lee2021pushing}.
+\texttt{max\_features=sqrt} is the current \texttt{scikit-learn} equivalent of
+the deprecated \texttt{auto} setting used in the original paper. A dash
+indicates that a hyperparameter does not apply.}
+\label{tab:hp-tree}
+\end{table}
+
+\subsection{Prompting Configuration for Gemma-3-4B-it}
+\label{app:h-prompt}
+
+Baseline (B9) is the prompted LLM and is evaluated without any parameter updates. All demonstrations and
+the story to be graded are placed in a single prompt and scored in one forward
+pass; no state is carried between examples.
+
+Prompts are constructed in the model's native chat format. A system turn states
+the task, followed by $k$ demonstrations rendered as completed user/assistant
+turn pairs, followed by the story to be graded as a final user turn with no
+assistant reply. Each demonstration therefore presents the model with a
+worked instance of the exact input--output shape it is subsequently asked to
+complete. Figure~\ref{fig:gemma-prompt} shows the full prompt at $k{=}3$.
+
+
+\begin{figure}[htbp]
+\centering
+\small
+\begin{tcolorbox}[colback=gray!3, colframe=gray!50, boxrule=0.5pt,
+                  left=6pt, right=6pt, top=6pt, bottom=6pt]
+\ttfamily
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{2pt}
+
+\textbf{\textcolor{blue!80}{[system]}} \\
+You are an expert on the NCERT English curriculum used in Indian primary and
+middle schools. You assign each story the school grade at which it appears in
+the NCERT English readers. Answer with a single integer between 2 and 8 and
+nothing else.
+
+\vspace{6pt}
+\hrule
+\vspace{2pt}
+\rmfamily\itshape\footnotesize
+The following pair repeats $k$ times, once per demonstration. Both turns are
+supplied by us; the model is shown a completed question and answer.
+\vspace{2pt}
+\hrule
+\vspace{4pt}
+\ttfamily
+
+\textbf{\textcolor{green!60!black}{[user]}} \\
+Story: \\
+\emph{<demonstration story, first 350 words>}
+\vspace{2pt}
+
+Which NCERT grade is this story from?
+
+\vspace{4pt}
+\textbf{\textcolor{orange!80!black}{[assistant]}} \\
+\emph{<true grade of that story, e.g.\ 3>}
+
+\vspace{6pt}
+\hrule
+\vspace{2pt}
+\rmfamily\itshape\footnotesize
+End of demonstrations. The query turn below appears exactly once, at the end
+of the prompt.
+\vspace{2pt}
+\hrule
+\vspace{4pt}
+\ttfamily
+
+ \textbf{\textcolor{green!60!black}{[user]}} \\
+Story: \\
+\emph{<query story, full text>}
+\vspace{2pt}
+
+Which NCERT grade is this story from?
+
+\vspace{4pt}
+\textbf{\textcolor{orange!80!black}{[assistant]}} \quad
+{\rmfamily\itshape\footnotesize$\leftarrow$ left open; scored here}
+
+\end{minipage}
+\end{tcolorbox}
+\caption{Prompt template for baseline (B9). The system turn, the $k$
+demonstration pairs and the query turn form a \emph{single} prompt evaluated in
+one forward pass; no state is carried between demonstrations and no parameters
+are updated. Demonstration grades are supplied as assistant turns, so each pair
+shows the model a completed instance of the input--output format it is then
+asked to produce. The final assistant turn is left empty, and the next-token
+distribution at that position is restricted to the seven grade tokens. At
+$k{=}0$ the demonstration block is omitted entirely.}
+\label{fig:gemma-prompt}
+\end{figure}
+
+\paragraph{Demonstration selection.}
+Demonstrations are drawn only from the training partition of the outer fold
+being evaluated, using a fold-specific random seed. Selection is designed to
+cover the grade scale rather than to sample uniformly. At $k{=}1$ a single
+anchor is drawn from the Medium band (G5--G6). At $k{=}3$ one story is drawn
+from each of the Low (G2--G4), Medium (G5--G6) and High (G7--G8) bands, so the
+demonstrations span the scale without covering every grade. At $k{=}7$ one
+story is drawn per grade, giving one demonstration per class. Demonstration
+order is shuffled in all cases. Each demonstration is truncated to its first
+350 words to bound prompt length; the story being graded is passed in full.
+
+\paragraph{Prediction.}
+Decoding is deterministic. Rather than generating and parsing a free-form
+answer, we take the model's next-token distribution at the first generated
+position and restrict it to the tokens corresponding to grades 2 through 8,
+summing probability mass over the bare and space-prefixed variants of each
+digit. The highest-scoring grade is returned. This eliminates unparseable
+outputs by construction and yields a distribution over the seven grades rather
+than a point prediction. Model weights are held in \texttt{float32}.
+
+\paragraph{Full $k$-shot sweep.}
+Table~\ref{tab:gemma-sweep} reports every demonstration budget evaluated.
+Performance is not monotone in $k$: a single demonstration recovers most of the
+ordinal signal available to the model, and further demonstrations trade
+within-one accuracy against exact accuracy without exceeding the
+feature-based systems on any metric. The main comparison
+(Table~\ref{tab:main-results}) reports the $k{=}7$ row, which attains the
+highest QWK of the four.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Gemma-3-4B-it} & \textbf{Acc} & \textbf{Acc$\pm$1} & \textbf{QWK} \\
+\midrule
+0-shot & $0.19_{\pm.04}$ & $0.60_{\pm.08}$ & $0.44_{\pm.08}$ \\
+1-shot & $0.31_{\pm.03}$ & $\mathbf{0.83}_{\pm.05}$ & $0.78_{\pm.03}$ \\
+3-shot & $0.32_{\pm.07}$ & $0.80_{\pm.10}$ & $0.80_{\pm.07}$ \\
+7-shot & $\mathbf{0.33}_{\pm.09}$ & $0.80_{\pm.10}$ & $\mathbf{0.81}_{\pm.07}$ \\
+\bottomrule
+\end{tabular}
+\caption{Baseline B9 across demonstration budgets, evaluated on the same five
+outer folds as all other systems. Demonstrations are drawn only from the
+training partition of the fold being evaluated.}
+\label{tab:gemma-sweep}
+\end{table}
+\clearpage
+\section{Grade Transitions: Cohen's $d$ Effect Size Diagrams}
+\label{app:i}
+For each dimension, cross-validation-stable features (selected in ≥3/5 folds Random Forest) are standardised and collapsed to a single per-document composite score via PCA (PC1), with PC1 orientation sign-aligned to the majority feature–grade direction; Cohen's d is then computed between consecutive grade pairs (G2$\rightarrow$3 through G7$\rightarrow$8), yielding the $10 \times 6$ effect-size matrix in Figure~\ref{fig:cohens-d} (red: $d > 0$; blue: $d < 0$; bold: $|d| \geq 0.8$)
+% Your figure here
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{plots/cohens_d_pca_final.png}
+\caption{Cohen's $d$ effect sizes for each linguistic dimension (D1--D10) across consecutive NCERT grade transitions (G2$\rightarrow$3 through G7$\rightarrow$8). Red indicates positive $d$ (dimension increases with grade); blue indicates negative $d$. Cells with $|d| \geq 0.8$ (large effect) are bolded. D7 (semantic coherence) shows consistently negative large effects; D5 (grammatical density), D4 (syntactic complexity), and D3 (lexical sophistication) dominate early and mid transitions; D8 (discourse structure) sustains large positive effects in upper-primary.}
+\label{fig:cohens-d}
+\end{figure}
+
+
+
+
+\section{Cross Corpus Mapping Plot}
+
+\label{app:j}
+
+% \begin{center}
+% \small
+% \begin{tabular}{lrrr}
+% \toprule
+% \textbf{Grade} & \textbf{$n$} & \textbf{Min} & \textbf{Max} \\
+% \midrule
+% G2  & 8  & 50  & 253  \\
+% G3  & 7  & 153 & 362  \\
+% G4  & 9  & 304 & 679  \\
+% G5  & 8  & 420 & 685  \\
+% G6  & 15 & 297 & 985  \\
+% G7  & 12 & 567 & 1347 \\
+% G8  & 12 & 457 & 1327 \\
+% \midrule
+% \textbf{All} & \textbf{71} & \textbf{50} & \textbf{1347} \\
+% \bottomrule
+% \end{tabular}
+% \captionof{table}{Telangana dataset: story corpus statistics ($n=71$).}
+% \label{tab:telangana-stats}
+% \end{center}
+
+\vspace{1em}
+\begin{center}
+    \includegraphics[width=\linewidth]{plots/telangana_best_mapping_EN_RF.png}
+    \captionof{figure}{Cross-corpus score-to-grade mapping via linear regression. The NCERT Random Forest ranking score (predicted on Telangana texts) is mapped to true Telangana grades using a linear fit learned under 5-fold stratified cross-validation.}
+    \label{fig:cross-corpus-mapping}
+\end{center}
+
+
+
+
+
+
+
+
+
+% \clearpage
+\section{Confusion Matrix for Grade Predictions on NCERT dataset}
+\label{app:l}
+Random Forest produces large errors ($|\hat{g} - g| = 2$) on only 8.7\% of stories (15/172); the remaining mistakes are off-by-one (43.0\%), consistent with the ordinal nature of grade prediction. No prediction is off by more than two grades. %, indicating that the model never violates the global ordinal structure even when wrong. 
+Large errors are absent at the lowest grades (G2--G3: 0\%) and concentrate in G4--G8, peaking at G6. The single most frequent confusion is G6 $\rightarrow$ G8 (5 of the 15 large errors). This over-prediction reflects the plateau in measurable linguistic complexity across upper-grade texts, where boundaries are least separable, consistent with the small inter-grade effect sizes at the G6--G8 transitions above.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{plots/errana_RF_Classifier_confmat.png}
+    \caption{Confusion matrix of the Random Forest classifier on the NCERT corpus.}
+    \label{fig:confmat}
+\end{figure}
+% \begin{table}[h]
+% \centering
+% \small
+% \begin{tabular}{l@{\hskip 12pt}c@{\hskip 12pt}c@{\hskip 12pt}c@{\hskip 12pt}c}
+% \toprule
+% \textbf{Grade} & \textbf{Support} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+% \midrule
+% 2 & 26 & 0.750 & 0.808 & 0.778 \\
+% 3 & 19 & 0.391 & 0.474 & 0.429 \\
+% 4 & 21 & 0.375 & 0.286 & 0.324 \\
+% 5 & 27 & 0.533 & 0.593 & 0.561 \\
+% 6 & 27 & 0.481 & 0.481 & 0.481 \\
+% 7 & 26 & 0.368 & 0.269 & 0.311 \\
+% 8 & 26 & 0.379 & 0.423 & 0.400 \\
+% \bottomrule
+% \end{tabular}
+% \caption{Per-grade classification breakdown of the Random Forest classifier on the NCERT CORPUS .}
+% \label{tab:per-grade}
+% \end{table}
+
+% upsampling results 
+\section{Feature-Space Oversampling and Balancing}
+\label{app:m}
+
+The corpus contains 19--27 stories per grade, an imbalance ratio of about
+$1.4{:}1$. Our pipeline handles this with cost-sensitive class weighting rather
+than augmentation; this appendix reports the experiments behind that choice.
+
+
+\paragraph{Protocol.}
+All samplers operate on feature vectors, not on the source texts: no new
+stories are generated, only new points in the selected feature space. Each
+variant reuses the per-fold features chosen by our three-stage selection
+pipeline, so this is an ablation of the actual model. Within each outer fold, a
+scaler, an optional sampler and the Random Forest form a single pipeline passed
+to the inner cross-validation loop. The sampler is therefore refitted inside
+every inner split and draws only on inner-training data; test folds are never
+resampled. Class weighting is switched off whenever a sampler is active, so the
+imbalance is not corrected twice.
+
+\paragraph{Variants compared.}
+The first row of Table~\ref{tab:upsampling} is our Random Forest exactly as
+reported in Table~\ref{tab:main-results}, with class weighting . The remaining four apply
+oversampling: \textbf{RandomOverSampler} duplicates minority rows until all
+classes match the majority count, while \textbf{SMOTE}
+ interpolates between a minority point and its nearest
+same-class neighbours, and \textbf{BorderlineSMOTE} 
+and \textbf{SVMSMOTE} restrict this interpolation
+to points near the decision boundary.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{Acc} & \textbf{Acc$\pm$1} & \textbf{QWK} \\
+\midrule
+Our RF & $0.48_{\pm.09}$ & $0.91_{\pm.03}$ & $0.90_{\pm.02}$ \\
+\midrule
+RandomOverSampler    & $0.46_{\pm.07}$ & $0.94_{\pm.03}$ & $0.91_{\pm.01}$ \\
+SMOTE                & $0.44_{\pm.06}$ & $0.92_{\pm.03}$ & $0.90_{\pm.01}$ \\
+BorderlineSMOTE      & $0.47_{\pm.07}$ & $0.91_{\pm.03}$ & $0.90_{\pm.01}$ \\
+SVMSMOTE             & $0.47_{\pm.08}$ & $0.94_{\pm.02}$ & $0.91_{\pm.01}$ \\
+\bottomrule
+\end{tabular}
+\caption{Feature-space oversampling on the Random Forest arm, five outer folds,
+mean $\pm$ standard deviation across folds. Samplers are
+RandomOverSampler, SMOTE \citep{chawla2002smote},
+BorderlineSMOTE \citep{han2005borderline} and
+SVMSMOTE \citep{nguyen2009borderline}, all as implemented in
+imbalanced-learn \citep{lemaitre2017imbalanced}.}
+\label{tab:upsampling}
+\end{table}
+\paragraph{Findings.}
+No oversampling method improves on class weighting alone. Every variant falls
+within one standard deviation of the first row on all three metrics, and the
+small gains in within-one accuracy come with equivalent losses in exact
+accuracy. We therefore keep class weighting
+and use no augmentation. We also avoid text-level augmentation, as
+back-translation and paraphrasing alter the syntactic, cohesive and lexical
+properties our features measure.
+
+\section{Levelling Interface Visuals and Workflow}
+\label{app:n}
+
+This appendix reproduces the levelling interface introduced in
+sec.~\ref{sec:dashboard} and the per-text process it implements. The
+figures are organised top-down: a full-interface screenshot
+(Fig.~\ref{fig:app-dashboard-ui}); the process flowchart that
+summarises a single analyse-and-edit pass
+(Fig.~\ref{fig:app-dashboard-flow}); a close-up of the scorecard pane
+that drives quantitative feedback
+(Fig.~\ref{fig:app-dashboard-radar}); and two examples of
+dimension-specific highlighters that drive local qualitative feedback on the right-hand pane (Figs.~\ref{fig:app-lexical-panel} and~\ref{fig:app-syntactic-panel}). The feature and dimension panels shown here are representative rather than exhaustive; further features, dimensions, and grade ranges surface through the
+same pipeline without retraining the underlying model.
+
+The walkthrough video of the levelling interface is available in the anonymised supplementary material\footnote{\href{https://glamorous-nation-4cb.notion.site/Readability-Assistant-A-Tool-for-Automated-Analysis-and-Leveling-of-Primary-Grade-English-Texts-for-36b196833673803bbafdf465017461f1\#36b19683367380e7addadf65f09007ae}{Supplementary Material with walk-through video link}}.
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{plots/dashboard_UI.png}
+\caption{A screenshot of the teacher interface indicating that the chosen text (top panel) is largely within the desired grade band except for the Sentence Length and Depth attributes. The bottom right panel highlights local text segments that can potentially be modified in an interactive fashion, assisted by the provided syntactic tree analysis, to improve the fit to the grade band.}
+\label{fig:app-dashboard-ui}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{plots/teachersDashboardFlowchart.png}
+\caption{\textbf{Per-text levelling interface workflow.}
+The teacher pastes the draft passage curated from some non-NCERT source, picks a target grade $g^{\star}$, and
+runs the analysis. The backend executes the same feature pipeline used to train the classifier (sec.~\ref{sec:features}), evaluates the joint classifier and the per-feature radar payload, and renders the individual dimension panes with text highlighting. On the ``no'' branch the teacher inspects the most-out-of-band dimension tab on the annotated text pane, edits the spans that the highlighting flags, and re-runs; the previous run is
+overlaid on the radar so the joint effect of each edit on every dimension is visible immediately. The loop exits when the predicted grade $\hat g$ aligns
+with $g^{\star}$ and the radar lies inside the NCERT grade band.}
+\label{fig:app-dashboard-flow}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{plots/dashboard_radar_and_dimensions.png}
+\caption{\textbf{Scorecard pane: radar and per-dimension grade estimates.}
+Left: the eleven-axis feature radar. The shaded ring is the NCERT per-grade mean $\pm 1$~SD band at the teacher's target grade $g^{\star}$; the solid polygon is the curated draft. Each axis is placed in a common grade-equivalent space by the per-feature
+linear fit $\hat g = a + b\,\tilde z$, which maps both the draft value and the
+NCERT band into that space, so axes measured in different units become
+directly comparable. Three toggleable overlays (\emph{NCERT band}, \emph{NCERT mean}, \emph{Previous run}) allows the teacher to isolate a single comparison. Right: the dimension list, with a per-axis grade gauge running G2--G8 for every radar feature. The bullets to the left of each gauge flag each axis as on-target (blue), under-target (yellow) or over-target (red), so the teacher can route attention to a specific axis without re-reading the radar.}
+\label{fig:app-dashboard-radar}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{plots/LexicalPanel_with_synonymDropdown.png}
+\caption{\textbf{Annotated text view- Lexical dimension.}
+The Lexical tab shades each token by its normalised Kuperman+Brysbaert age of acquisition (via LFTK): tokens below a grade-aware threshold stay un-shaded, tokens above receive a gradient so the darkest cell is the hardest word in the passage. Indian-context loanwords (``panchayat'', ``Nandpur'', \ldots)  matched against the Bhasha-Wiki-Indic lexicon are
+exempted so the US/UK-trained norms do not misflag them. Clicking a content word surfaces a synonym popup backed by WordNet, ranked by \texttt{wordfreq} Zipf with Oxford-3000/5000 band and Indic-context tags so a teacher can substitute in place.}
+\label{fig:app-lexical-panel}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{plots/SyntacticPanel_with_oneParseTree.png}
+\caption{\textbf{Annotated text view- Syntactic dimension.}
+The Syntactic tab shades each sentence by its parse-tree height and its clauses-per-sentence rank against the NCERT band at the target grade. Clicking a sentence renders its dependency parse below the text column, exposing the embedding depth and the long-distance dependencies that drive the sentence's contribution to D4. This is the lever the
+teacher can use to act on the radar's Syntactic axis: splitting a single deeply embedded sentence usually moves the axis more than any number of local edits.}
+\label{fig:app-syntactic-panel}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{latex/plots/llm_suggests.jpeg}
+    \caption{\textbf{LLM suggestions.} Every tab has an option of asking an LLM for simplification or sophistication request along the tab's dimension. Suggestions are generated sentence wise, and 3 options are offered to select from. The user can accept or reject the suggestions. There is also a free prompt for every tab which can additionally generate suggestions for any specific instructions. All about the prompts and span selection is discussed in appendix ~\ref{app:llm-suggest}}
+    \label{fig:app-llm-suggest}
+\end{figure}
+
+
+\clearpage
+
+\section{Edit-Suggestion Prompts and Span Selection}
+\label{app:llm-suggest}
+
+This appendix documents the constrained edit-suggestion mechanism described in
+sec.~\ref{sec:dashboard}. A request is never free-form: the interface first
+selects the spans responsible for a dimension's deviation from the NCERT band,
+then issues a task scoped to that dimension and direction.
+
+\paragraph{Span selection.}
+Each teacher-facing dimension has a selector that ranks sentences by their
+contribution to the dimension's deviation from the target-grade band and
+returns at most five. Selection reuses the same feature implementations as the
+scoring pipeline, so the sentences shown to the language model are the same
+ones that drive the radar axis: syllable load per word (D1), affix-family
+frequency (D2), age-of-acquisition norms over content words with named entities
+excluded (D3), sentence length and parse-tree height (D4), and adjacent-sentence
+embedding similarity together with sentence-initial connectives (D7). Each
+selector takes a direction, \emph{simplify} or \emph{complexify}, determined by
+which side of the band the text currently falls on.
+
+\paragraph{System prompt.}
+The system prompt is fixed across all tasks and is reproduced verbatim in
+Figure~\ref{fig:llm-system-prompt}. Its function is to bound the edit: local
+and meaning-preserving, restricted to the flagged sentences, and prohibited
+from touching narrative content or any dimension other than the one requested.
+
+\begin{figure}[htbp]
+\centering
+\small
+\begin{tcolorbox}
+\ttfamily\footnotesize
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{2pt}
+You are a precise, surgical text editor helping a teacher adapt English stories for Indian school students (Grades 2--8).
+
+\vspace{3pt}
+YOUR ROLE:\\
+- Make LOCAL, MINIMAL edits to individual sentences, one sentence at a time.\\
+- Target ONE specific linguistic property per request.\\
+- Preserve everything else exactly as written.
+
+\vspace{3pt}
+ABSOLUTE RULES, never violate these:\\
+1. Do NOT change character names, place names, story events, plot, or the overall narrative.\\
+2. Do NOT add new information or story elements.\\
+3. Preserve the meaning of every sentence you edit.\\
+4. Make the MINIMUM change needed.\\
+5. Only touch the sentences listed in the request.\\
+6. Each alternative must be grammatically correct, natural-sounding English.\\
+7. Return ONLY valid JSON.
+
+\vspace{3pt}
+Do NOT change: vocabulary level when the task is about syllables; sentence structure when the task is about vocabulary; the story topic, flow, or characters under any circumstances.
+\end{minipage}
+\end{tcolorbox}
+\caption{System prompt, shared by every suggestion request. The final clause is
+what prevents an edit aimed at one dimension from silently moving another.}
+\label{fig:llm-system-prompt}
+\end{figure}
+
+\paragraph{Task templates.}
+Thirteen task templates cover both directions for D1, D2, D3, sentence length
+and syntactic depth for D4, and two coherence operations for D7, plus a
+teacher-specified free-form mode that inherits the same constraints. Each is
+instantiated with the target grade and, where the text is out of band, with the
+NCERT mean and $\pm1$~SD interval for the relevant feature, so the model is
+given a destination rather than only a direction. Three representative
+templates are shown in Figure~\ref{fig:llm-tasks}, spanning word, sentence, and
+inter-sentence scope.
+
+\begin{figure}[htbp]
+\centering
+\small
+\begin{tcolorbox}
+\ttfamily\footnotesize
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{3pt}
+\textbf{\textcolor{blue!80}{d3\_simplify}} (word scope)\\
+TASK: Simplify vocabulary in the flagged sentences. The words marked with their AoA (Age of Acquisition) scores are too late-acquired for Grade \{grade\}.\\
+- Replace ONLY the flagged words.\\
+- Replacements must be simpler (lower AoA).\\
+- Keep the same grammatical form (tense, number).\\
+- Provide 2--3 alternatives, ranked simplest to most complex.\\
+- Do NOT change sentence structure, length, or syllabic complexity.
+
+\textbf{\textcolor{blue!80}{d4\_depth\_complexify}} (sentence scope)\\
+TASK: Add grammatical complexity to the flagged sentences.\\
+- Add ONE subordinate or relative clause.\\
+- The clause must add plausible contextual detail, NOT invent new story events.\\
+- The resulting sentence must still be readable.\\
+- Do NOT change vocabulary level beyond adding the clause.
+
+\textbf{\textcolor{blue!80}{d7\_improve\_flow}} (inter-sentence scope)\\
+TASK: Improve coherence between the flagged sentence pairs. The transition feels abrupt (low cosine similarity).\\
+- Modify ONLY the second sentence of each pair.\\
+- Add a connecting phrase at its start, or rewrite its opening to reference the first.\\
+- Do NOT change the first sentence.\\
+- Direct speech transitions are intentionally low-similarity and should NOT be changed.
+\end{minipage}
+\end{tcolorbox}
+\caption{Three of the thirteen task templates, at word, sentence, and
+inter-sentence scope. Every template names the properties it must leave
+unchanged, which is what keeps a suggestion attributable to a single dimension.}
+\label{fig:llm-tasks}
+\end{figure}
+
+\paragraph{Return format and re-scoring.}
+Suggestions are returned as JSON: one object per flagged sentence, carrying the
+original text, a short rationale, and two to three ranked alternatives. The
+teacher accepts, edits, or rejects each one individually. An accepted edit is
+substituted into the draft but changes no score by itself; the teacher re-runs
+the analysis, and the predicted grade and all dimension scores are recomputed by
+the same feature pipeline and classifier used throughout. The generator
+therefore proposes text, and the transparent model alone decides what that text
+does to the grade.
+
+\clearpage
+
+\twocolumn
+
+\end{document}
+
+

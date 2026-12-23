@@ -1,0 +1,13 @@
+Tier,System,b,c,p_mcnemar,sig
+T2-Ens,E3_RegClsHybrid,1,0,1.0,✗
+T2-Ens,E3b_WeightedHybrid,3,1,0.625,✗
+T2-Ens,E10b_Weighted_Diversity,20,15,0.4995598332025112,✗
+T2-Ens,E10_LossDiversity,23,17,0.42959050784338615,✗
+T2-Ens,E2_GridSearch_Weights_OOF,24,25,1.0,✗
+T2-Ens,ENSA_EN_RF_WeightedSoftVote,24,25,1.0,✗
+T1-Model,Model_RF,27,24,0.7797679305530743,✗
+T2-Ens,E4_RankAverage,19,22,0.755228657504631,✗
+T2-Ens,E4b_WeightedRank,19,20,1.0,✗
+T1-Model,Model_Ridge,30,13,0.0137181850586785,✓
+T2-Ens,E1_SoftVote_Equal,42,24,0.03558272445223169,✓
+T2-Ens,E10c_Simple_Average,42,24,0.03558272445223169,✓

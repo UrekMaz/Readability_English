@@ -1,0 +1,310 @@
+================================================================================
+  NCERT READABILITY DASHBOARD — DEMO STORIES (Target grade 4)
+================================================================================
+
+Reference: a real NCERT grade-4 road-safety story (315 words, in-band on 9 of
+11 features; "Word length" sits slightly below band and "Sentence length"
+slightly above).
+
+Four demo stories, each ~close to the reference's feature profile EXCEPT
+for one deliberate deviation, then a paired "tweaked" version that brings
+every feature into the grade-4 NCERT band.
+
+Each story is followed by its raw per-feature values and band placement.
+Band format:  [lo .. mean .. hi]  (the ±1 SD shading on the radar).
+"in"     = inside the grade-4 band
+"HIGH"   = above the band's upper edge
+"LOW"    = below the band's lower edge
+
+================================================================================
+  REFERENCE STORY  —  NCERT Traffic Police safety letter (grade 4)
+================================================================================
+
+Dear Children, Namaste! How are you all? I'm sure you are happy and safe, and
+enjoying school. Some of you reach school on foot, some by bicycle and others
+by bus. You may have noticed that there is often a lot of traffic on roads.
+Roads can be busy and, at times, dangerous. We, the traffic police, are here
+to keep you safe on the roads. So, we want to share some important safety
+tips to help you stay safe while walking on, or crossing, the streets. By
+following these simple rules, you can keep yourself safe and help us keep the
+roads accident-free. Let's work together to make our roads safer for
+everyone. Stay safe & be careful, With Best Wishes, The Traffic Police
+Bharat Rule 1: Always Use The Zebra Crossing When you need to cross the
+road, look for a black and white strip which is known as "Zebra Crossing".
+Look right, then left, again right to ensure that no vehicles are coming.
+Cross only when it's safe. Rule 2: Follow The Traffic Lights Traffic lights
+are installed on very busy roads to regulate movement. Wait for the
+pedestrian signal to turn green before crossing. Never run across the road.
+It's safer to walk calmly! Rule 3: Walk On The Footpaths Footpaths are
+meant for pedestrians. Always walk on them and stay away from moving
+vehicles. Rule 4: Hold An Adult's Hand If you are walking near the road,
+always hold an adult's hand, especially while crossing the road. Rule 5:
+Use Reflective Stickers In The Dark If you are walking on a road in the
+evening, stick some reflective stickers on your clothes, so that the
+drivers can see you clearly. Rule 6: Be Alert Do not play or get distracted
+near roads. Also, avoid using headphones or mobile phones while walking
+near traffic. These can distract you from traffic sounds.
+
+REFERENCE measurements (315 words):
+    feature                       raw      band lo..mean..hi (raw)     status
+    Word length                   1.058    1.14 .. 1.21 .. 1.29        LOW
+    Morphological familiarity     1.184   -0.02 .. 0.93 .. 1.88        in
+    Easy-word coverage            0.778    0.73 .. 0.78 .. 0.84        in
+    Age of acquisition            3.524    3.50 .. 3.79 .. 4.09        in
+    Sentence depth                263      186  .. 318  .. 451         in
+    Sentence length               14.50    7.71 .. 9.84 .. 12.0        HIGH
+    Preposition use               1.077    0.51 .. 0.86 .. 1.21        in
+    Entity richness               0.296    0.04 .. 0.20 .. 0.36        in
+    Topic persistence             0.989    0.98 .. 0.99 .. 0.99        in
+    Topic breadth                 26       16.6 .. 22.3 .. 27.9        in
+    Vocabulary diversity          0.472    0.39 .. 0.46 .. 0.53        in
+
+
+================================================================================
+  STORY A1  —  HIGH-SYNTACTIC + LOW-LEXICAL deviations (out of band)
+================================================================================
+
+Demo target:  Sentence depth + Sentence length pushed ABOVE band (more
+              complex syntax) AND Word length + Easy-word coverage + AoA
+              pushed BELOW band (simpler vocabulary).  Other features stay
+              close to the reference and inside the grade-4 band.
+
+Dear Kids, hi to you! We want to share some easy things to do. They will keep
+you safe each day. Cars and bikes go fast, so you must look up. Some of you
+walk, and some come by bus. The street can be a fun spot where kids meet and
+talk. But the street can also be a place where things go wrong. So you must
+know what to do, before you step out the door. When the road looks busy, just
+wait next to your mom. Look for the white lines that show where kids may
+cross. When you reach those lines, turn your head to the right. Now turn it
+to the left and check both ways once more. Then turn right one more time,
+before you step out. If you spot a car that is close, just wait till it goes.
+Only when no car comes near may you walk across the road. There are small
+lights next to the road that help us. They tell each kid when to wait, and
+when to go on. The light has a red man that says you must stop. The light
+also has a green man that says you may go. Wait for the green man, before
+your foot leaves the side. The side path next to the cars is meant for kids.
+Walk on it, and stay far from the cars that go by. If you are a small kid,
+then hold your dad's hand. Hold tight, and never let go, until you reach the
+other side. When the sun has gone down, it is hard to see well. Put a bit of
+bright cloth on your bag, so they can spot you. Do not run, do not play, and
+do not jump near the cars. Do not look at toys, when you walk by the road.
+The road can change fast, and a quiet bit can turn loud. Be ready each step
+to move back, if a car comes too near. If you walk with friends, do not push
+your pal aside. Walk one at a time, in a neat line on the path. Boys and
+girls who learn these things can reach home with no fear. Kids who skip them
+can get hurt, and that makes their moms sad. So please learn each thing, and
+please think them through with care. When you go out the gate of your house,
+recall what we said. Tell a pal what you read here, so they can be safe too.
+Tell your kid brother or sister, so they know what to do. Take care of your
+friends on your way back home each day. We watch the cars and bikes, while
+you walk with your friends. Our job is to help you, when you have a need on
+the road. Stay safe, hold a hand, look both ways, and have a fine day. Your
+friends, the road helpers of Bharat, send you our best love. We love to see
+kids smile, and we love to keep them safe. Be glad and have a good time, and
+walk home with your pals. The day you learn these things, the road feels
+much less bad. Each step you take with care is one more step toward your
+home. Hold the hand of your mom, and look up at the sky too. The sun is
+bright, the air is fresh, and your day is sweet. Walk well, walk slow, and
+reach home in time for hot food. We thank you, dear kids, for taking the
+time to read this. Now go and play, and learn, and grow, and be safe on the
+way.
+
+A1 measurements (612 words):
+    feature                       raw      band lo..mean..hi (raw)     status
+    Word length                   0.831    1.14 .. 1.21 .. 1.29        LOW  ★
+    Morphological familiarity     0.060   -0.02 .. 0.93 .. 1.88        in
+    Easy-word coverage            0.923    0.73 .. 0.78 .. 0.84        HIGH ★
+    Age of acquisition            3.703    3.50 .. 3.79 .. 4.09        in   (low edge)
+    Sentence depth                526      186  .. 318  .. 451         HIGH ★
+    Sentence length               13.73    7.71 .. 9.84 .. 12.0        HIGH ★
+    Preposition use               0.923    0.51 .. 0.86 .. 1.21        in
+    Entity richness               0.038    0.04 .. 0.20 .. 0.36        in
+    Topic persistence             0.992    0.98 .. 0.99 .. 0.99        HIGH (edge)
+    Topic breadth                 27       16.6 .. 22.3 .. 27.9        in
+    Vocabulary diversity          0.293    0.39 .. 0.46 .. 0.53        LOW
+
+  ★ = targeted deviation hit as designed (4 of 5 core deviations clearly out).
+
+
+================================================================================
+  STORY A2  —  A1 tweaked: shorter sentences + rarer synonyms
+================================================================================
+
+How it was tweaked from A1:
+  *  Long compound sentences broken into single-clause SVO sentences
+     ("When the road looks busy, just wait next to your mom" → split).
+     Effect: Sentence depth and Sentence length drop into band.
+  *  Plain kid-words replaced by slightly rarer synonyms
+     (kids → pupils, mom → mother, lights → signals, side path → footpath,
+      bit of bright cloth → bright cloth, must → may, friends → friends).
+     Effect: Word length, Easy-word coverage, AoA climb into band.
+
+Dear Children, greetings! We want to share some road safety rules. These
+rules will protect you on the road. Vehicles travel quickly along busy
+streets. So please pay attention each day. Some pupils walk to school every
+morning. Others arrive by bus or by bike. The street is often a busy area.
+It can also be unsafe at times. Learn these rules before you step outside.
+Wait beside your mother near a busy road. Look for the white markings on the
+road. Those markings show the proper place to cross. Turn your head to the
+right side first. Next, glance toward the left side. Finally, turn right one
+more time. Only then step onto the road safely. A car may approach you
+closely. Simply wait beside your mother. Allow it to pass beside the road.
+Only cross when no vehicle is near. Signals stand beside every busy junction.
+They guide each pupil very well. The red figure shows that you must stop.
+The green figure shows that you may proceed. Always wait until the green
+figure appears. The footpath is meant for pedestrians. Walk only upon the
+proper footpath. Stay far from the moving vehicles around. Hold your
+father's hand at all times. Hold tightly throughout the whole crossing.
+Never release the adult's hand suddenly. Evening arrives and visibility
+becomes poor. Attach a bright cloth onto your bag. The drivers can spot you
+in time. Never sprint upon the busy road. Never play games beside the
+traffic. Roads can become unsafe very rapidly. Be prepared to retreat at any
+moment. A car may approach closely on the road. Freeze immediately and let
+it pass. Walking with friends is fun. Never shove a friend off the road.
+Walk in single file behind each other. Pupils who learn these rules reach
+home safely. Pupils who ignore the rules may get hurt. That makes their
+parents worry deeply. Please learn each rule with care. Recall these rules
+whenever you depart. Inform a friend about each rule. We watch the vehicles
+continuously every day. Our duty is helping every pupil. Remain safe and
+hold a hand always. Have a wonderful day at school. Your friends, the
+traffic helpers of Bharat.
+
+A2 measurements (366 words)  —  ALL 11 features in the grade-4 NCERT band:
+    feature                       raw      band lo..mean..hi (raw)     status
+    Word length                   1.178    1.14 .. 1.21 .. 1.29        in  ✓
+    Morphological familiarity     0.640   -0.02 .. 0.93 .. 1.88        in  ✓
+    Easy-word coverage            0.788    0.73 .. 0.78 .. 0.84        in  ✓
+    Age of acquisition            3.678    3.50 .. 3.79 .. 4.09        in  ✓
+    Sentence depth                410      186  .. 318  .. 451         in  ✓
+    Sentence length               7.782    7.71 .. 9.84 .. 12.0        in  ✓
+    Preposition use               0.600    0.51 .. 0.86 .. 1.21        in  ✓
+    Entity richness               0.107    0.04 .. 0.20 .. 0.36        in  ✓
+    Topic persistence             0.989    0.98 .. 0.99 .. 0.99        in  ✓
+    Topic breadth                 27       16.6 .. 22.3 .. 27.9        in  ✓
+    Vocabulary diversity          0.460    0.39 .. 0.46 .. 0.53        in  ✓
+
+
+================================================================================
+  STORY B1  —  LOW-SYNTACTIC + HIGH-LEXICAL deviations (out of band)
+================================================================================
+
+Demo target (mirror of A1):  Sentence depth + Sentence length pushed BELOW
+                             band (simpler syntax) AND Word length + AoA
+                             pushed ABOVE band, Easy-word coverage pushed
+                             BELOW band (more complex vocabulary).
+
+Dear pupils, namaste. Avani patrols. Traffic feels rugged. Lorries hurtle
+past pupils. Cyclists weave erratically. Mishaps occur unexpectedly. Heed
+Avani's directives. Pause beside the junction. Stripes mark a crossing.
+Survey rightward gingerly. Survey leftward gingerly. Survey rightward
+thereafter. Step gingerly onto pavement. Lorries approach. Postpone the
+crossing. Crimson forbids. Emerald permits. Await emerald patiently.
+Footpaths accommodate pupils. Maintain ample distance. Tiny pupils require
+parents. Grasp parental hands. Never release. Twilight brings gloom.
+Visibility plummets dramatically. Affix vivid tape. Drivers spot satchels
+readily. Sprinting endangers pupils. Devices distract pupils. Distractions
+invite calamity. Lanes shift unpredictably. Approaching lorries demand
+caution. Comrades traverse together. Avoid shoving. Wise pupils arrive
+unharmed. Foolish pupils suffer calamity. Parents tremble. Master Avani's
+directives. Mutual vigilance matters in traffic. Pupils stay alert at
+junctions. Lorries pass safely past pupils. Stay protected always on the
+lane. Your friend, Avani.
+
+B1 measurements (140 words):
+    feature                       raw      band lo..mean..hi (raw)     status
+    Word length                   1.559    1.14 .. 1.21 .. 1.29        HIGH ★
+    Morphological familiarity     7.171   -0.02 .. 0.93 .. 1.88        HIGH (side-effect)
+    Easy-word coverage            0.254    0.73 .. 0.78 .. 0.84        LOW  ★
+    Age of acquisition            4.178    3.50 .. 3.79 .. 4.09        HIGH ★
+    Sentence depth                86       186  .. 318  .. 451         LOW  ★
+    Sentence length               4.372    7.71 .. 9.84 .. 12.0        LOW  ★
+    Preposition use               0.163    0.51 .. 0.86 .. 1.21        LOW  (side-effect)
+    Entity richness               0.023    0.04 .. 0.20 .. 0.36        LOW  (side-effect)
+    Topic persistence             0.985    0.98 .. 0.99 .. 0.99        in
+    Topic breadth                 17       16.6 .. 22.3 .. 27.9        in
+    Vocabulary diversity          0.601    0.39 .. 0.46 .. 0.53        HIGH (side-effect)
+
+  ★ = all 5 targeted deviations hit cleanly.
+  Side-effects: morph familiarity / preposition use / entity richness /
+  vocab diversity drift naturally from the choppy + sophisticated style.
+
+
+================================================================================
+  STORY B2  —  B1 tweaked: combine sentences + simpler synonyms
+================================================================================
+
+How it was tweaked from B1:
+  *  Choppy sentences combined with conjunctions and subordinate clauses
+     ("Lorries hurtle past pupils. Cyclists weave erratically."
+      → "The roads can be busy, and lorries frequently pass our school.")
+     Effect: Sentence length and Sentence depth climb into band.
+  *  Sophisticated Latinate vocabulary swapped for everyday simpler words
+     (lorries → kept; emerald → green; crimson → red; directives → rules;
+      gingerly → slowly; ample → safer; calamity → injury; satchels → bag).
+     Effect: Word length and AoA drop into band; Easy-word coverage rises
+     into band; morph familiarity falls into band.
+
+Dear pupils, namaste. Officer Avani patrols the busy streets every morning.
+The roads can be busy, and lorries frequently pass our school. Bicycles also
+weave through the traffic. Small mishaps occur frequently. So please listen
+carefully to these safety guidelines from Avani. When you reach a junction,
+pause beside the pavement. Look for the white stripes on the road. They mark
+a safer pedestrian crossing. Turn your head to the right side first. Then
+turn it to the left side. Then turn right once more, slowly. Only if no
+lorry approaches near may you step onto the road. Signals stand beside the
+busy junctions to guide every pupil. The red figure tells you to stop
+completely. The green figure tells you to walk safely. Always wait for the
+green figure to appear properly. The footpath beside the road is meant for
+pupils. Walk only on the footpath, and avoid the busy traffic. Stay at a
+safer distance from passing vehicles. If you are very young, hold a parent's
+hand on the road. Hold the hand carefully and never release it. Cross the
+road only beside an adult. In the evening, daylight fades quickly. Motorists
+find it harder to spot pupils properly. Attach a brightly coloured tape onto
+your school satchel. Motorists can then spot you on the lane easily. Do not
+run on the road, and do not play near busy traffic. Do not look at your
+phone while walking. The lane can change rapidly, so stay alert always. If a
+vehicle approaches you closely, simply stand still. When walking with
+friends, do not push them aside on the road. Walk in a single neat line on
+the footpath. Pupils who follow these guidelines arrive home safely. Pupils
+who ignore them may suffer injury. Their parents become quite worried about
+them. So please remember each guideline, and recall them daily. Tell your
+friends and younger siblings about these safety guidelines. Avani and her
+team patrol the streets to protect pupils. Stay safe, hold a hand, and have
+a wonderful day. Your friend, Officer Avani of Bharat.
+
+B2 measurements (346 words)  —  ALL 11 features in the grade-4 NCERT band:
+    feature                       raw      band lo..mean..hi (raw)     status
+    Word length                   1.210    1.14 .. 1.21 .. 1.29        in  ✓
+    Morphological familiarity     1.113   -0.02 .. 0.93 .. 1.88        in  ✓
+    Easy-word coverage            0.752    0.73 .. 0.78 .. 0.84        in  ✓
+    Age of acquisition            3.756    3.50 .. 3.79 .. 4.09        in  ✓
+    Sentence depth                321      186  .. 318  .. 451         in  ✓
+    Sentence length               9.854    7.71 .. 9.84 .. 12.0        in  ✓
+    Preposition use               0.732    0.51 .. 0.86 .. 1.21        in  ✓
+    Entity richness               0.119    0.04 .. 0.20 .. 0.36        in  ✓
+    Topic persistence             0.990    0.98 .. 0.99 .. 0.99        in  ✓
+    Topic breadth                 27       16.6 .. 22.3 .. 27.9        in  ✓
+    Vocabulary diversity          0.426    0.39 .. 0.46 .. 0.53        in  ✓
+
+
+================================================================================
+  SUGGESTED DEMO FLOW
+================================================================================
+
+1. Paste the REFERENCE story.  Set target grade = 4.  Analyze.
+   → Radar should mostly hug the grade-4 NCERT band.
+
+2. Paste STORY A1 as the curated text, REFERENCE as the reference.  Analyze.
+   → The "Previous run" trace is the reference shape.  The new curated
+     trace shows Sentence depth + Sentence length pushed above the band,
+     Word length + Easy-word coverage pushed below.  Click each axis or
+     each heading row to inspect the highlighting.
+
+3. Paste STORY A2 as the curated text (keep A1's data as "Previous").
+   Analyze.
+   → The previous (dashed) trace shows A1's high-syntactic/low-lexical
+     skew.  The new curated trace falls inside the NCERT band on every
+     axis: shorter sentences brought syntactic features down, harder
+     synonyms brought lexical features up.
+
+4. Repeat with B1 → B2 to demonstrate the mirror tweak.

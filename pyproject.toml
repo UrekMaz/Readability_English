@@ -1,0 +1,95 @@
+[project]
+name = "readability-assistant"
+version = "1.0.0"
+description = "NCERT-calibrated readability analysis and levelling interface for English texts, Grades 2-8"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10,<3.13"
+# Exact pins mark packages whose version changes feature values or breaks another package.
+# Everything else is fixed by uv.lock.
+dependencies = [
+  # language models and toolkits that produce feature values
+  "spacy==3.8.14",
+  "en-core-web-sm",
+  "en-core-web-trf",
+  "spacy-curated-transformers>=0.3,<0.4",
+  "lftk==1.0.9",
+  "supar==1.1.4",            # constituency parser used by the vendored LingFeat
+  "gensim>=4.3.3",
+  "textstat==0.7.13",
+  "wordfreq==3.1.1",
+  "phonemizer==3.3.0",
+  "espeakng-loader>=0.2.4",  # espeak-ng binaries for every OS, so no system install
+  "pyphen==0.17.2",
+  "g2p-en==2.1.0",
+  "morphemes==1.2.0",
+  "cefrpy==1.0.2",
+  "vaderSentiment==3.3.2",
+  "nltk>=3.9",
+  # neural stack: torch 2.13+ removes an API that spaCy's transformer models need
+  "torch==2.12.0",
+  "transformers==5.10.2",
+  "sentence-transformers==5.5.1",
+  # data
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<3",
+  "scipy>=1.11",
+  "scikit-learn==1.7.2",     # the saved dashboard classifier was trained with this version
+  "joblib>=1.3",
+  "openpyxl>=3.1",
+  "pyarrow>=15",
+  "platformdirs>=4",
+  "setuptools<82",           # phonemizer and g2p-en still import pkg_resources
+  # web interface
+  "flask>=3,<4",
+  "flask-swagger-ui>=4.11",
+  "waitress>=3",             # production server that also works on Windows
+  "python-dotenv>=1",
+  "groq>=0.9",
+  "google-genai>=1",
+]
+
+[dependency-groups]
+# Notebooks, baselines, plots and the case study.
+analysis = [
+  "jupyterlab>=4",
+  "nbconvert>=7",
+  "matplotlib>=3.8",
+  "seaborn>=0.13",
+  "xgboost>=2",
+  "lightgbm>=4",
+  "mord",
+  "imbalanced-learn>=0.12",
+  "smote-variants",
+  "accelerate",
+  "sentencepiece",
+  "protobuf",
+  "python-docx>=1.1",
+  "requests",
+]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "analysis"]
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux'",
+  "sys_platform == 'win32'",
+]
+
+# CPU build of torch on Linux and Windows keeps the install small. For a CUDA GPU see notebooks/README.md.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+en-core-web-trf = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

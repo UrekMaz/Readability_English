@@ -1,0 +1,13 @@
+system,accuracy,within_1,qwk,notebook,rerun_on_laptop
+B1: ZeroR,0.14,0.45,0.00,02_baselines,yes
+B2: FKGL-OrdFit,0.24,0.65,0.60,02_baselines,yes
+B3: RoBERTa-base,0.25,0.59,0.53,02_baselines,GPU
+B4: XGB + LingFeat T1,0.36,0.87,0.86,02_baselines,yes: rebuilt features give 0.35 / 0.87 / 0.86
+B5: RoBERTa-RF-T1,0.40,0.92,0.90,02_baselines,GPU
+B6: RoBERTa + ordinal log-loss,0.35,0.90,0.85,02_baselines,GPU
+B7: ModernBERT-base,0.42,0.90,0.89,02_baselines,GPU
+B8: ModernBERT-RF-T1,0.42,0.92,0.89,02_baselines,GPU
+"B9: Gemma-3-4B-it, 7-shot",0.33,0.80,0.81,02_baselines,GPU and Hugging Face access
+ElasticNet (ours),0.47,0.95,0.92,01_final_methodology,yes
+Random Forest (ours),0.48,0.91,0.90,01_final_methodology,yes
+"Random Forest, 3 reader levels",0.85,1.00,0.89,01_final_methodology section 'OSE-B1',yes

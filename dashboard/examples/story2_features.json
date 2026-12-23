@@ -1,0 +1,267 @@
+{
+  "predicted_grade": 2,
+  "target_grade": 5,
+  "word_count": 34,
+  "features": {
+    "a_syll_pw": {
+      "label": "Word length",
+      "heading": "Surface",
+      "grade": 5.53,
+      "z_score": 0.767,
+      "raw_value": 1.3233,
+      "ncert_band": {
+        "lo": 4.7670159076487675,
+        "mean": 5.268442850216647,
+        "hi": 5.769869792784527,
+        "z_lo": -0.6582201327039379,
+        "z_mean": 0.2761731020915063,
+        "z_hi": 1.2105663368869506
+      },
+      "ncert_status": "in_range"
+    },
+    "perc_more_freq_words_morpho_family_affix_per_cw": {
+      "label": "Morpho. familiarity",
+      "heading": "Morphology",
+      "grade": 3.94,
+      "z_score": -1.048,
+      "raw_value": 0.2044,
+      "ncert_band": {
+        "lo": 4.551201286198155,
+        "mean": 5.244760021954015,
+        "hi": 5.938318757709875,
+        "z_lo": -0.5033331283486238,
+        "z_mean": 0.1107525466974772,
+        "z_hi": 0.7248382217435783
+      },
+      "ncert_status": "below"
+    },
+    "dale_chall_3000_coverage": {
+      "label": "Easy-word coverage",
+      "heading": "Lexical",
+      "grade": 5.22,
+      "z_score": 0.296,
+      "raw_value": 0.7647,
+      "ncert_band": {
+        "lo": 4.83006188544677,
+        "mean": 5.164079671007552,
+        "hi": 5.498097456568335,
+        "z_lo": -0.8254014605498317,
+        "z_mean": 0.13284105221210443,
+        "z_hi": 1.0910835649740405
+      },
+      "ncert_status": "in_range"
+    },
+    "word_difficulty": {
+      "label": "Word difficulty",
+      "heading": "Lexical",
+      "grade": 2.45,
+      "z_score": -2.396,
+      "raw_value": 0.995,
+      "ncert_band": {
+        "lo": 4.208720590711437,
+        "mean": 5.1035180863594976,
+        "hi": 5.998315582007558,
+        "z_lo": -0.814459350476498,
+        "z_mean": -0.009065910526378774,
+        "z_hi": 0.7963275294237405
+      },
+      "ncert_status": "below"
+    },
+    "simp_ttr": {
+      "label": "Vocabulary diversity",
+      "heading": "Lexical",
+      "grade": 1.56,
+      "z_score": -3.0,
+      "raw_value": 0.9707,
+      "ncert_band": {
+        "lo": 4.138450887688537,
+        "mean": 4.829147183352848,
+        "hi": 5.51984347901716,
+        "z_lo": -0.8135384376658166,
+        "z_mean": -0.22812695940143884,
+        "z_hi": 0.35728451886293894
+      },
+      "ncert_status": "below"
+    },
+    "as_TreeH_C": {
+      "label": "Sentence depth",
+      "heading": "Syntactic",
+      "grade": 3.6,
+      "z_score": -1.095,
+      "raw_value": 6.75,
+      "ncert_band": {
+        "lo": 4.428767730198821,
+        "mean": 5.364533963177574,
+        "hi": 6.300300196156327,
+        "z_lo": -0.49600510419225197,
+        "z_mean": 0.17858034440091194,
+        "z_hi": 0.8531657929940759
+      },
+      "ncert_status": "below"
+    },
+    "a_word_ps": {
+      "label": "Sentence length",
+      "heading": "Syntactic",
+      "grade": 5.09,
+      "z_score": -0.022,
+      "raw_value": 11.333,
+      "ncert_band": {
+        "lo": 4.226237813404746,
+        "mean": 5.23704476178372,
+        "hi": 6.247851710162693,
+        "z_lo": -0.6521857618968518,
+        "z_mean": 0.08206990476429897,
+        "z_hi": 0.8163255714254498
+      },
+      "ncert_status": "in_range"
+    },
+    "a_adp_ps": {
+      "label": "Preposition use",
+      "heading": "Syntactic",
+      "grade": 6.89,
+      "z_score": 1.412,
+      "raw_value": 2.0,
+      "ncert_band": {
+        "lo": 4.3878388808159094,
+        "mean": 5.360155771934665,
+        "hi": 6.332472663053421,
+        "z_lo": -0.5883089347067111,
+        "z_mean": 0.19033767670781257,
+        "z_hi": 0.9689842881223362
+      },
+      "ncert_status": "above"
+    },
+    "as_UEnti_C": {
+      "label": "Entity richness",
+      "heading": "Cohesion",
+      "grade": 5.27,
+      "z_score": 0.201,
+      "raw_value": 0.25,
+      "ncert_band": {
+        "lo": 4.611835010922154,
+        "mean": 5.065824704882898,
+        "hi": 5.519814398843642,
+        "z_lo": -0.7671406037660238,
+        "z_mean": -0.09499635381288199,
+        "z_hi": 0.5771478961402599
+      },
+      "ncert_status": "in_range"
+    },
+    "ra_NNTo_C": {
+      "label": "Topic persistence",
+      "heading": "Cohesion",
+      "grade": 1.5,
+      "z_score": -3.0,
+      "raw_value": 0.9556,
+      "ncert_band": {
+        "lo": 4.933925323346741,
+        "mean": 5.37353332405766,
+        "hi": 5.813141324768579,
+        "z_lo": -0.06790036122407972,
+        "z_mean": 0.16984617456508516,
+        "z_hi": 0.40759271035425004
+      },
+      "ncert_status": "below"
+    },
+    "BTopc10_S": {
+      "label": "Topic breadth",
+      "heading": "Cohesion",
+      "grade": 2.2,
+      "z_score": -1.689,
+      "raw_value": 12.0,
+      "ncert_band": {
+        "lo": 4.184540663409276,
+        "mean": 5.130396229245812,
+        "hi": 6.076251795082348,
+        "z_lo": -0.5399286572826884,
+        "z_mean": 0.00818068559778957,
+        "z_hi": 0.5562900284782676
+      },
+      "ncert_status": "below"
+    }
+  },
+  "readability": {
+    "Flesch Reading Ease": 90.83,
+    "Flesch-Kincaid Grade": 3.41,
+    "SMOG Index": 6.43,
+    "ARI": 5.43,
+    "Coleman-Liau": 7.18,
+    "Dale-Chall": 7.91,
+    "Gunning Fog": 4.53,
+    "Linsear Write": 5.0
+  },
+  "classifier": {
+    "grade": 2,
+    "confidence": 0.6752655856265886,
+    "grade_probs": {
+      "2": 0.6752655856265886,
+      "3": 0.06943792908553277,
+      "4": 0.14128807596287188,
+      "5": 0.06836177442327977,
+      "6": 0.012646634901727218,
+      "7": 0.01,
+      "8": 0.023
+    },
+    "top_features": [
+      {
+        "feature": "inflectional_MCI_10",
+        "contribution": 0.22142924258549385,
+        "z": 13.44583964474842,
+        "raw_value": 5.0,
+        "importance": 0.01646823466855624
+      },
+      {
+        "feature": "ra_NNTo_C",
+        "contribution": 0.15159369898703334,
+        "z": -3.246685828406541,
+        "raw_value": 0.9555555555555556,
+        "importance": 0.046691828836864964
+      },
+      {
+        "feature": "ra_NOTo_C",
+        "contribution": 0.15018640273587797,
+        "z": 10.329617979075627,
+        "raw_value": 0.022222222222222223,
+        "importance": 0.014539395652395442
+      },
+      {
+        "feature": "simp_cconj_var",
+        "contribution": 0.09530302705455808,
+        "z": 6.041861605513782,
+        "raw_value": 1.0,
+        "importance": 0.015773785180313443
+      },
+      {
+        "feature": "simp_adp_var",
+        "contribution": 0.07997276744172713,
+        "z": 3.689803663227962,
+        "raw_value": 1.0,
+        "importance": 0.021673989930338006
+      },
+      {
+        "feature": "corr_adv_var",
+        "contribution": 0.06785747807711187,
+        "z": -2.736148261129161,
+        "raw_value": 0.0,
+        "importance": 0.024800365916249095
+      },
+      {
+        "feature": "root_adj_var",
+        "contribution": 0.06393127184991901,
+        "z": -1.603269124674101,
+        "raw_value": 1.414,
+        "importance": 0.03987557102299616
+      },
+      {
+        "feature": "rt_fast",
+        "contribution": 0.057647898638465464,
+        "z": -1.2004135014751516,
+        "raw_value": 0.11302702702702704,
+        "importance": 0.048023367420995944
+      }
+    ],
+    "source": "local-rf",
+    "cv_accuracy": 0.48255813953488375,
+    "cv_near1": 0.9302325581395349
+  }
+}

@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!dashboard
+!features
+!data
+**/__pycache__
+data/corpora
